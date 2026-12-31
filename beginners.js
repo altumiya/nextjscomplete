@@ -393,3 +393,156 @@
 //     |-- Profile
 //     |-- Orders
 //     |-- Reports
+
+// 9. DYNAMIC ROUTES - [ID]
+// Sometimes we do not know the route value in advance.
+
+// Example:
+// /products/101
+// /products/102
+// /products/103
+
+// Instead of creating a separate page for every product, we use dynamic routing.
+
+// Folder:
+
+// app/products/[id]/page.js
+
+// [id] represents a dynamic route parameter.
+
+// Example:
+
+// app/products/[id]/page.js
+
+// export default async function ProductPage({ params }) {
+//
+//     const { id } = await params;
+//
+//     return <h1>Product ID: {id}</h1>;
+// }
+
+// Visiting:
+// /products/101
+
+// Displays:
+// Product ID: 101
+
+// Visiting:
+// /products/102
+
+// Displays:
+// Product ID: 102
+
+// We can use the ID to fetch a particular product from MongoDB or an external API.
+
+// IMPORTANT - NEXT.JS 16:
+
+// params is asynchronous.
+
+// Therefore, use await params.
+
+// Older tutorials may show:
+// const { id } = params;
+
+// Use the asynchronous approach in modern Next.js.
+
+// 10. CATCH-ALL ROUTES - [...SLUG]
+
+// Catch-all routes capture multiple URL segments.
+
+// Example folder:
+
+// app/shop/[...slug]/page.js
+
+// This route can match:
+
+// /shop/electronics
+
+// /shop/electronics/mobile
+
+// /shop/electronics/mobile/samsung
+
+// Example:
+
+// export default async function ShopPage({ params }) {
+//
+//     const { slug } = await params;
+//
+//     return (
+//         <div>
+//             <h1>Shop Page</h1>
+//             <p>{slug.join(" / ")}</p>
+//         </div>
+//     );
+// }
+
+// For URL:
+// /shop/electronics/mobile/samsung
+
+// slug becomes:
+
+// ["electronics", "mobile", "samsung"]
+
+// Important:
+// [...slug] requires at least one additional segment.
+
+// Therefore, /shop alone does not match this route.
+
+// 11. OPTIONAL CATCH-ALL ROUTES - [[...SLUG]]
+
+// Optional catch-all routes also match the parent route.
+
+// Example:
+
+// app/docs/[[...slug]]/page.js
+
+// This route can match:
+
+// /docs
+// /docs/getting-started
+// /docs/getting-started/routing
+
+// Example:
+
+// export default async function DocsPage({ params }) {
+//
+//     const { slug } = await params;
+//
+//     return (
+//         <div>
+//             <h1>Documentation</h1>
+//             <p>
+//                 {slug ? slug.join(" / ") : "Documentation Home"}
+//             </p>
+//         </div>
+//     );
+// }
+
+// For /docs:
+
+// slug = undefined
+
+// For /docs/getting-started:
+
+// slug = ["getting-started"]
+
+// For /docs/getting-started/routing:
+
+// slug = ["getting-started", "routing"]
+
+// Difference:
+
+// [id]
+// Matches one dynamic segment.
+
+// [...slug]
+// Matches one or more segments.
+
+// [[...slug]]
+// Matches zero or more segments.
+
+// Common uses:
+
+// [id]          = Product details.
+// [...slug]     = Nested categories.
+// [[...slug]]   = Documentation or flexible navigation.
