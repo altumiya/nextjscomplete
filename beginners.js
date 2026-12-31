@@ -546,3 +546,303 @@
 // [id]          = Product details.
 // [...slug]     = Nested categories.
 // [[...slug]]   = Documentation or flexible navigation.
+
+// 12. ROOT AND NESTED LAYOUTS - layout.js
+
+// A layout is shared UI that wraps multiple pages.
+
+// Common examples:
+// Navbar.
+// Footer.
+// Sidebar.
+// Header.
+// Dashboard navigation.
+
+// ROOT LAYOUT:
+
+// app/layout.js
+
+// Root layout is required in the App Router.
+
+// It wraps the entire application.
+
+// export default function RootLayout({ children }) {
+//
+//     return (
+//         <html lang="en">
+//             <body>
+//                 <header>
+//                     Website Header
+//                 </header>
+//
+//                 <main>
+//                     {children}
+//                 </main>
+//
+//                 <footer>
+//                     Website Footer
+//                 </footer>
+//             </body>
+//         </html>
+//     );
+// }
+
+// IMPORTANT:
+
+// The root layout must contain:
+// <html>
+// <body>
+
+// children represents the current page or nested layout.
+
+// Example:
+// Visiting /about means the About page appears inside {children}.
+
+// NESTED LAYOUT:
+
+// app/dashboard/layout.js
+
+// export default function DashboardLayout({ children }) {
+//
+//     return (
+//         <div>
+//             <aside>
+//                 Dashboard Sidebar
+//             </aside>
+//
+//             <main>
+//                 {children}
+//             </main>
+//         </div>
+//     );
+// }
+
+// This layout applies to:
+
+// /dashboard
+// /dashboard/profile
+// /dashboard/settings
+
+// It does not apply to unrelated routes such as /about.
+
+// IMPORTANT DIFFERENCE:
+
+// Root layout:
+// Wraps the entire application.
+
+// Nested layout:
+// Wraps only its route segment and descendants.
+
+// Layouts preserve their state across normal navigation within the layout.
+
+// Example:
+// A sidebar does not need to be recreated every time the user moves between dashboard pages.
+
+// 13. TEMPLATES - template.js
+
+// A template looks similar to a layout.
+
+// Both receive children.
+
+// Main difference:
+
+// layout.js:
+// Preserves its component state during navigation within the same layout.
+
+// template.js:
+// Creates a fresh component instance when its segment is navigated to.
+
+// This means:
+// State can reset.
+// Effects can run again.
+// The component remounts.
+
+// Example:
+
+// app/dashboard/template.js
+
+// export default function DashboardTemplate({ children }) {
+//
+//     return (
+//         <div className="dashboard-template">
+//             {children}
+//         </div>
+//     );
+// }
+
+// When should we use templates?
+
+// 1. When a page needs fresh state on navigation.
+// 2. When animations should run again.
+// 3. When effects should restart.
+// 4. When a form should reset between visits.
+
+// Layout = Persistent shared UI.
+
+// Template = Similar shared UI, but remounts.
+
+// Use layout.js for most common layouts.
+// Use template.js only when remounting is needed.
+
+// 14. LOADING UI - loading.js
+
+// loading.js provides a loading interface while a route's content is loading.
+
+// It works using React Suspense internally.
+
+// Example structure:
+
+// app/products/
+// |
+// |-- page.js
+// |-- loading.js
+
+// app/products/loading.js
+
+// export default function Loading() {
+//
+//     return (
+//         <div>
+//             <h2>Loading products...</h2>
+//             <p>Please wait.</p>
+//         </div>
+//     );
+// }
+
+// When the products page is loading, this UI can be displayed.
+
+// Common uses:
+
+// 1. Loading spinner.
+// 2. Skeleton screen.
+// 3. Placeholder cards.
+// 4. Loading message.
+
+// Example skeleton:
+
+// export default function Loading() {
+//
+//     return (
+//         <div className="animate-pulse">
+//             <div className="h-8 w-48 bg-gray-300"></div>
+//             <div className="mt-4 h-32 bg-gray-200"></div>
+//         </div>
+//     );
+// }
+
+// IMPORTANT:
+
+// loading.js automatically creates a Suspense boundary around the segment's page content.
+
+// This allows the loading UI to appear while the actual content is being prepared.
+
+// You can also use React Suspense for individual components inside a page.
+
+// 15. ERROR BOUNDARIES - error.js
+
+// error.js handles unexpected runtime errors in a particular route segment.
+
+// Example structure:
+
+// app/dashboard/
+// |
+// |-- page.js
+// |-- error.js
+
+// error.js must be a Client Component.
+
+// app/dashboard/error.js
+
+// "use client";
+
+// export default function Error({ error, retry }) {
+//
+//     return (
+//         <div>
+//             <h2>Something went wrong!</h2>
+//
+//             <p>{error.message}</p>
+//
+//             <button onClick={() => retry()}>
+//                 Try Again
+//             </button>
+//         </div>
+//     );
+// }
+
+// Explanation:
+
+// error:
+// Contains information about the error.
+
+// retry:
+// Attempts to render the failed segment again.
+
+// Common uses:
+
+// 1. API failure.
+// 2. Unexpected rendering error.
+// 3. Database-related runtime failure.
+// 4. Other unexpected application errors.
+
+// Important:
+
+// error.js creates an error boundary.
+
+// It catches errors from its child components.
+
+// It does not catch every possible error.
+// For example, errors in event handlers need their own error handling.
+
+// It also does not catch errors in the layout that is above its own boundary.
+
+// In Next.js 16, retry is the current documented recovery function.
+
+// 16. GLOBAL ERROR BOUNDARY - global-error.js
+
+// global-error.js handles errors that occur in the root layout or root template.
+
+// File location:
+
+// app/global-error.js
+
+// It must be a Client Component.
+
+// "use client";
+
+// export default function GlobalError({ error, retry }) {
+//
+//     return (
+//         <html lang="en">
+//             <body>
+//                 <h1>Application Error</h1>
+//
+//                 <p>Something went wrong.</p>
+//
+//                 <button onClick={() => retry()}>
+//                     Try Again
+//                 </button>
+//             </body>
+//         </html>
+//     );
+// }
+
+// IMPORTANT:
+
+// global-error.js replaces the root layout when active.
+
+// Therefore, it must provide its own:
+// <html>
+// <body>
+
+// It is used for application-level errors.
+
+// Difference:
+
+// error.js:
+// Handles errors within a particular route segment.
+
+// global-error.js:
+// Handles errors in the root layout or template.
+
+// Both improve the application's error experience.
