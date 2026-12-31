@@ -2015,3 +2015,317 @@
 // Do not create unnecessary internal API requests from Server Components.
 
 // If a Server Component needs database data, call the database/data-access function directly.
+
+// 17. NEXTREQUEST AND NEXTRESPONSE
+
+// Next.js provides:
+
+// NextRequest
+// NextResponse
+
+// Import:
+
+// import { NextRequest, NextResponse } from "next/server";
+
+// These extend the standard Web Request and Response APIs.
+
+// A. NEXTREQUEST
+
+// NextRequest provides additional functionality
+// on top of the normal Request object.
+
+// Useful properties:
+
+// request.url
+// Complete request URL.
+
+// request.method
+// HTTP method.
+
+// request.headers
+// Request headers.
+
+// request.cookies
+// Access request cookies.
+
+// request.nextUrl
+// Enhanced URL object.
+
+// Example:
+
+// import { NextRequest, NextResponse } from "next/server";
+
+// export async function GET(request) {
+//
+//     const searchParams = request.nextUrl.searchParams;
+//
+//     const search = searchParams.get("search");
+//
+//     return NextResponse.json({
+//         search
+//     });
+// }
+
+// URL:
+// /api/products?search=mobile
+
+// Result:
+// { search: "mobile" }
+
+// B. NEXTRESPONSE
+
+// NextResponse provides additional response helpers.
+
+// Common methods:
+
+// NextResponse.json()
+// Returns JSON response.
+
+// NextResponse.redirect()
+// Redirects to another URL.
+
+// NextResponse.rewrite()
+// Rewrites the destination while keeping the original browser URL.
+
+// NextResponse.next()
+// Continues request processing in supported middleware/proxy contexts.
+
+// Example JSON:
+
+// return NextResponse.json({
+//     message: "Success"
+// });
+
+// Example with status:
+
+// return NextResponse.json(
+//     { message: "Created" },
+//     { status: 201 }
+// );
+
+// Example redirect:
+
+// return NextResponse.redirect(
+//     new URL("/login", request.url)
+// );
+
+// Example rewrite:
+
+// return NextResponse.rewrite(
+//     new URL("/proxy", request.url)
+// );
+
+// C. SETTING COOKIES IN A RESPONSE
+
+// Example:
+
+// export async function POST(request) {
+//
+//     const response = NextResponse.json({
+//         message: "Login successful"
+//     });
+//
+//     response.cookies.set("token", "example-token", {
+//         httpOnly: true,
+//         secure: true,
+//         sameSite: "lax",
+//         path: "/"
+//     });
+//
+//     return response;
+// }
+
+// Explanation:
+
+// httpOnly:
+// Prevents browser JavaScript from reading the cookie.
+
+// secure:
+// Sends cookie over HTTPS connections.
+
+// sameSite:
+// Helps control cross-site cookie sending.
+
+// path:
+// Controls URL paths that receive the cookie.
+
+// IMPORTANT:
+
+// This is only an illustration of cookie handling.
+
+// A real authentication system must:
+// - Verify credentials.
+// - Generate a secure session/token.
+// - Use appropriate expiration.
+// - Apply secure cookie options.
+// - Validate requests and user permissions.
+
+// 18. URL STATE MANAGEMENT
+
+// URL state management means storing application state inside the URL.
+
+// Example:
+
+// /products?search=mobile&category=electronics&page=2
+
+// This URL contains:
+
+// Search = mobile.
+// Category = electronics.
+// Page = 2.
+
+// Why is URL state useful?
+
+// 1. Users can bookmark filtered pages.
+// 2. Users can share search results.
+// 3. Browser back/forward works.
+// 4. Pages can load with the correct filters.
+// 5. Search engines can understand useful URLs.
+
+// Common URL state values:
+
+// Search.
+// Pagination.
+// Sorting.
+// Filters.
+// Categories.
+
+// Next.js provides hooks to work with URLs.
+
+// useSearchParams()
+// Reads query parameters.
+
+// usePathname()
+// Reads the current route path.
+
+// useRouter()
+// Navigates and updates URLs.
+
+// A. useSearchParams()
+
+// "use client";
+
+// import { useSearchParams } from "next/navigation";
+
+// export default function SearchInfo() {
+//
+//     const searchParams = useSearchParams();
+//
+//     const search = searchParams.get("search");
+//
+//     const page = searchParams.get("page");
+//
+//     return (
+//         <div>
+//             <p>Search: {search}</p>
+//             <p>Page: {page}</p>
+//         </div>
+//     );
+// }
+
+// URL:
+
+// /products?search=mobile&page=2
+
+// search = "mobile"
+// page = "2"
+
+// IMPORTANT:
+
+// useSearchParams() returns a read-only URLSearchParams-like object.
+
+// Do not modify it directly.
+
+// B. usePathname()
+
+// "use client";
+
+// import { usePathname } from "next/navigation";
+
+// export default function CurrentPath() {
+//
+//     const pathname = usePathname();
+//
+//     return <p>Current path: {pathname}</p>;
+// }
+
+// Example:
+
+// URL:
+// /products/101
+
+// pathname:
+// /products/101
+
+// C. USE ROUTER TO UPDATE THE URL
+
+// "use client";
+
+// import {
+//     useRouter,
+//     usePathname,
+//     useSearchParams
+// } from "next/navigation";
+
+// export default function SearchBox() {
+//
+//     const router = useRouter();
+//
+//     const pathname = usePathname();
+//
+//     const searchParams = useSearchParams();
+//
+//     function handleSearch(value) {
+//
+//         // Create a writable copy.
+//         const params = new URLSearchParams(
+//             searchParams.toString()
+//         );
+//
+//         // Update search parameter.
+//         if (value) {
+//             params.set("search", value);
+//         } else {
+//             params.delete("search");
+//         }
+//
+//         // Reset pagination when search changes.
+//         params.set("page", "1");
+//
+//         // Update URL without a full page reload.
+//         router.replace(
+//             `${pathname}?${params.toString()}`,
+//             { scroll: false }
+//         );
+//     }
+//
+//     return (
+//         <input
+//             placeholder="Search products"
+//             onChange={(event) => handleSearch(event.target.value)}
+//         />
+//     );
+// }
+
+// Explanation:
+
+// URLSearchParams:
+// Helps create and modify query strings.
+
+// params.set():
+// Adds or updates a parameter.
+
+// params.delete():
+// Removes a parameter.
+
+// router.replace():
+// Changes URL without adding another history entry.
+
+// scroll: false:
+// Prevents automatic scrolling to the top.
+
+// IMPORTANT:
+
+// For a real search box, use debouncing.
+
+// Otherwise, every keystroke may trigger a navigation or data request.
