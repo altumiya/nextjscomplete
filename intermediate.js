@@ -2329,3 +2329,215 @@
 // For a real search box, use debouncing.
 
 // Otherwise, every keystroke may trigger a navigation or data request.
+
+// 19. SEARCH AND PAGINATION
+
+// Search and pagination are common features in production applications.
+
+// Example URL:
+
+// /products?search=mobile&page=2&limit=10
+
+// Search:
+// mobile
+
+// Page:
+// 2
+
+// Limit:
+// 10 products per page.
+
+// A. READ URL PARAMETERS IN SERVER COMPONENT
+
+// app/products/page.js
+
+// export default async function ProductsPage({ searchParams }) {
+//
+//     const params = await searchParams;
+//
+//     const search = params.search || "";
+//
+//     const page = Number(params.page) || 1;
+//
+//     const limit = 10;
+//
+//     // Ensure the page number is valid.
+//     const currentPage = Math.max(1, page);
+//
+//     // Calculate how many records to skip.
+//     const skip = (currentPage - 1) * limit;
+//
+//     // Fetch products from MongoDB or another database.
+//
+//     const products = await db.product.findMany({
+//         where: {
+//             name: {
+//                 contains: search,
+//                 mode: "insensitive"
+//             }
+//         },
+//         skip,
+//         take: limit
+//     });
+//
+//     return (
+//         <div>
+//             <h1>Products</h1>
+//
+//             {products.map(product => (
+//                 <p key={product.id}>{product.name}</p>
+//             ))}
+//         </div>
+//     );
+// }
+
+// Explanation:
+
+// searchParams:
+// Reads the query string.
+
+// search:
+// Stores the user's search value.
+
+// page:
+// Stores the current page.
+
+// limit:
+// Number of products per page.
+
+// skip:
+// Number of records to ignore.
+
+// take:
+// Number of records to fetch.
+
+// IMPORTANT:
+
+// This is an illustrative database query.
+
+// Exact search syntax depends on the database and ORM you use.
+
+// B. PAGINATION CALCULATION
+
+// Suppose:
+
+// Total products = 100
+// Products per page = 10
+
+// Total pages:
+
+// Math.ceil(100 / 10)
+
+// Result:
+// 10 pages.
+
+// Page 1:
+
+// skip = (1 - 1) * 10
+// skip = 0
+
+// Page 2:
+
+// skip = (2 - 1) * 10
+// skip = 10
+
+// Page 3:
+
+// skip = (3 - 1) * 10
+// skip = 20
+
+// Formula:
+
+// skip = (page - 1) * limit;
+
+// C. PAGE NAVIGATION
+
+// import Link from "next/link";
+
+// export default function Pagination({ currentPage, totalPages }) {
+//
+//     return (
+//         <div>
+//             {currentPage > 1 && (
+//                 <Link href={`?page=${currentPage - 1}`}>
+//                     Previous
+//                 </Link>
+//             )}
+//
+//             <span>
+//                 Page {currentPage} of {totalPages}
+//             </span>
+//
+//             {currentPage < totalPages && (
+//                 <Link href={`?page=${currentPage + 1}`}>
+//                     Next
+//                 </Link>
+//             )}
+//         </div>
+//     );
+// }
+
+// IMPORTANT:
+
+// In a real search page, preserve existing query parameters when changing the page.
+
+// Example:
+
+// /products?search=mobile&category=electronics&page=3
+
+// Clicking Next should preserve:
+
+// search=mobile
+// category=electronics
+
+// Only page should change.
+
+// D. CURSOR-BASED PAGINATION
+
+// Two common pagination approaches:
+
+// 1. OFFSET PAGINATION
+// 2. CURSOR PAGINATION
+
+// OFFSET PAGINATION:
+
+// Uses skip and take.
+
+// Example:
+
+// skip: 20
+// take: 10
+
+// Suitable for:
+// Small and medium datasets.
+// Traditional numbered pagination.
+
+// Disadvantage:
+
+// Large offsets can become expensive.
+
+// CURSOR PAGINATION:
+
+// Uses the last record's unique identifier or another stable sorting value.
+
+// Example:
+
+// /products?cursor=product101
+
+// The next request fetches records after product101.
+
+// Suitable for:
+// Large datasets.
+// Infinite scrolling.
+// Activity feeds.
+// Frequently changing data.
+
+// Advantages:
+
+// Better performance for large datasets when supported by appropriate indexes.
+
+// IMPORTANT:
+
+// Use stable sorting and an indexed cursor field.
+
+// Do not assume cursor pagination and offset pagination behave identically.
