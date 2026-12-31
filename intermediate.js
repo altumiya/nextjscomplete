@@ -2541,3 +2541,190 @@
 // Use stable sorting and an indexed cursor field.
 
 // Do not assume cursor pagination and offset pagination behave identically.
+
+// 20. WHERE TO USE WHAT - REAL-WORLD DECISION
+
+// SERVER COMPONENTS:
+
+// Use for:
+// Initial page rendering.
+// Database queries.
+// Product listings.
+// Blog pages.
+// SEO-friendly content.
+
+// CLIENT COMPONENTS:
+
+// Use for:
+// Forms with interactive behaviour.
+// Shopping carts.
+// Click handlers.
+// Search input.
+// Modals.
+// Browser APIs.
+
+// SUSPENSE:
+
+// Use for:
+// Slow components.
+// Streaming content.
+// Independent loading sections.
+
+// CACHE COMPONENTS:
+
+// Use for:
+// Reusing expensive query results.
+// Reusing public content.
+// Improving repeated data access.
+
+// SERVER ACTIONS:
+
+// Use for:
+// Creating records.
+// Updating records.
+// Deleting records.
+// Submitting forms.
+
+// ROUTE HANDLERS:
+
+// Use for:
+// REST APIs.
+// Third-party integrations.
+// Webhooks.
+// Mobile app communication.
+// Custom HTTP endpoints.
+
+// useActionState:
+
+// Use for:
+// Form results.
+// Pending state.
+// Validation messages.
+
+// revalidatePath:
+
+// Use for:
+// Refreshing a particular route.
+
+// revalidateTag:
+
+// Use for:
+// Marking related cached data stale.
+
+// updateTag:
+
+// Use for:
+// Immediately expiring tagged cached data after a user-triggered mutation.
+
+// refresh():
+
+// Use for:
+// Refreshing current route's dynamic work from a Server Action.
+
+// URL STATE:
+
+// Use for:
+// Search.
+// Filters.
+// Pagination.
+// Sorting.
+
+// 21. FINAL REVISION - IMPORTANT CONCEPTS
+
+// RSC:
+// React Server Components.
+
+// Server Components:
+// Default components in App Router.
+// Execute component logic on the server.
+
+// Client Components:
+// Components marked with "use client".
+// Support hooks, events and browser APIs.
+
+// Composition:
+// Combine Server and Client Components through supported props and children.
+
+// Static Rendering:
+// Reuse prerendered output.
+
+// Dynamic Rendering:
+// Render request-dependent content.
+
+// Streaming:
+// Send HTML progressively.
+
+// Suspense:
+// Displays fallback while a component is waiting.
+
+// PPR:
+// Combines prerendered static content with dynamic streamed content.
+
+// Async Server Components:
+// Fetch data using async/await.
+
+// Parallel Fetching:
+// Independent requests run together.
+
+// Sequential Fetching:
+// One request depends on another.
+
+// Client-Side Fetching:
+// Retrieve data from the browser.
+
+// Cache Components:
+// Cache pages, functions or components.
+
+// "use cache":
+// Marks a function/component as cacheable.
+
+// cacheLife():
+// Defines cache lifetime.
+
+// cacheTag():
+// Attaches tags to cached results.
+
+// Time-Based Revalidation:
+// Refreshes cached information according to time.
+
+// revalidatePath():
+// Invalidates a particular route.
+
+// revalidateTag():
+// Marks tagged data stale.
+
+// updateTag():
+// Immediately expires tagged data.
+
+// refresh():
+// Refreshes dynamic work in the current route.
+
+// Server Actions:
+// Server-side functions for mutations.
+
+// useActionState():
+// Manages Action result and pending state.
+
+// Route Handlers:
+// Create HTTP API endpoints.
+
+// NextRequest:
+// Enhanced request object.
+
+// NextResponse:
+// Enhanced response object.
+
+// useSearchParams():
+// Reads URL query parameters.
+
+// usePathname():
+// Reads current route path.
+
+// useRouter():
+// Performs programmatic navigation.
+
+// Pagination:
+// Divides large datasets into smaller pages.
+
+// Search:
+// Retrieves matching records based on user input.
