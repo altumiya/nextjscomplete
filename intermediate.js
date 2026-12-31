@@ -523,3 +523,275 @@
 // Suspense helps prevent one slow component from blocking the entire page.
 
 // loading.js also creates a Suspense boundary automatically for a route segment.
+
+// 7. PARTIAL PRERENDERING (PPR)
+
+// PPR means Partial Prerendering.
+
+// It combines:
+
+// Static rendering + Dynamic rendering + Streaming.
+
+// Instead of making the entire page static or entirely dynamic, Next.js can combine both.
+
+// Example:
+
+// E-commerce homepage:
+
+// Static parts:
+// - Header.
+// - Navigation.
+// - Company information.
+// - Popular categories.
+
+// Dynamic parts:
+// - Logged-in user information.
+// - Shopping cart count.
+// - Personalized recommendations.
+
+// PPR allows the static parts to be prepared ahead of time while dynamic parts are resolved
+// at request time.
+
+// STATIC SHELL:
+
+// The static portion of the page that can be delivered immediately.
+
+// DYNAMIC HOLE:
+
+// A part that needs request-time information.
+
+// Suspense provides boundaries around dynamic content.
+
+// ENABLE PPR THROUGH CACHE COMPONENTS
+
+// In Next.js 16, enable Cache Components.
+
+// next.config.ts
+
+// import type { NextConfig } from "next";
+
+// const nextConfig: NextConfig = {
+//     cacheComponents: true,
+//     partialPrefetching: true
+// };
+
+// export default nextConfig;
+
+// With Cache Components enabled, PPR becomes the default App Router rendering model.
+
+// Example:
+
+// import { Suspense } from "react";
+
+// async function UserProfile() {
+//
+//     const user = await getCurrentUser();
+//
+//     return <h2>Welcome {user.name}</h2>;
+// }
+
+// export default function HomePage() {
+//
+//     return (
+//         <div>
+//             <h1>Welcome to Our Store</h1>
+//
+//             <p>This static content can appear immediately.</p>
+//
+//             <Suspense fallback={<p>Loading profile...</p>}>
+//                 <UserProfile />
+//             </Suspense>
+//         </div>
+//     );
+// }
+
+// Explanation:
+
+// Static page content can be prerendered.
+
+// UserProfile waits for request-time information.
+
+// Suspense displays the fallback until it is ready.
+
+// IMPORTANT:
+
+// PPR through Cache Components requires cacheComponents to be enabled.
+
+// Do not assume that adding Suspense automatically enables the complete PPR model in every configuration.
+
+// 8. DATA FETCHING IN ASYNC SERVER COMPONENTS
+
+// One major advantage of Next.js is that Server Components support async/await.
+
+// You can fetch data directly inside them.
+
+// Example:
+
+// export default async function ProductsPage() {
+//
+//     const response = await fetch(
+//         "https://api.example.com/products"
+//     );
+//
+//     if (!response.ok) {
+//         throw new Error("Failed to fetch products");
+//     }
+//
+//     const products = await response.json();
+//
+//     return (
+//         <div>
+//             {products.map(product => (
+//                 <h2 key={product.id}>{product.name}</h2>
+//             ))}
+//         </div>
+//     );
+// }
+
+// Explanation:
+
+// 1. Component executes on the server.
+// 2. Server sends the API request.
+// 3. Response is received.
+// 4. JSON data is extracted.
+// 5. Data is displayed in JSX.
+
+// We do not need useEffect() here.
+
+// We do not need useState() just to fetch initial server-side data.
+
+// FETCH DATA DIRECTLY FROM DATABASE
+
+// A Server Component can access a database through a server-only database module.
+
+// Example:
+
+// import { db } from "@/lib/database";
+
+// export default async function ProductsPage() {
+//
+//     const products = await db.product.findMany();
+//
+//     return (
+//         <div>
+//             {products.map(product => (
+//                 <h2 key={product.id}>{product.name}</h2>
+//             ))}
+//         </div>
+//     );
+// }
+
+// Advantages:
+
+// 1. No unnecessary browser-to-API-to-database request chain.
+// 2. Database credentials remain on the server.
+// 3. Simpler data fetching.
+// 4. Less client-side JavaScript.
+
+// IMPORTANT:
+
+// Never import a database connection into a Client Component.
+
+// Keep database credentials and server utilities in server-only modules.
+
+// 9. PARALLEL VS SEQUENTIAL DATA FETCHING
+
+// Both techniques are important for performance.
+
+// A. SEQUENTIAL FETCHING
+
+// Sequential means one request waits for another.
+
+// Example:
+
+// export default async function Dashboard() {
+//
+//     const user = await getUser();
+//
+//     const orders = await getOrders(user.id);
+//
+//     const payments = await getPayments(user.id);
+//
+//     return (
+//         <div>
+//             <h1>{user.name}</h1>
+//             <p>Orders: {orders.length}</p>
+//             <p>Payments: {payments.length}</p>
+//         </div>
+//     );
+// }
+
+// Execution:
+
+// 1. Fetch user.
+// 2. Wait for user.
+// 3. Fetch orders.
+// 4. Wait for orders.
+// 5. Fetch payments.
+
+// Use sequential fetching when:
+// A later request depends on the previous result.
+
+// Example:
+// You need the user ID before requesting their orders.
+
+// B. PARALLEL FETCHING
+
+// Parallel means independent requests start together.
+
+// JavaScript provides Promise.all().
+
+// Example:
+
+// export default async function Dashboard() {
+//
+//     const [users, products, orders] = await Promise.all([
+//         getUsers(),
+//         getProducts(),
+//         getOrders()
+//     ]);
+//
+//     return (
+//         <div>
+//             <p>Users: {users.length}</p>
+//             <p>Products: {products.length}</p>
+//             <p>Orders: {orders.length}</p>
+//         </div>
+//     );
+// }
+
+// All three requests start without waiting for the previous one to finish.
+
+// This reduces unnecessary waiting.
+
+// IMPORTANT:
+
+// Promise.all() rejects if one of its promises rejects.
+
+// C. PROMISE.ALLSETTLED()
+
+// Promise.allSettled() waits for all promises to finish, whether they succeed or fail.
+
+// Example:
+
+// const results = await Promise.allSettled([
+//     getUsers(),
+//     getProducts(),
+//     getOrders()
+// ]);
+
+// results contains the outcome of each request.
+
+// Possible statuses:
+
+// "fulfilled" = Request succeeded.
+
+// "rejected" = Request failed.
+
+// Useful when one failed request should not prevent processing the other results.
+
+// RULE:
+
+// Use sequential requests for dependent data.
+
+// Use parallel requests for independent data.
