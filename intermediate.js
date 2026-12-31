@@ -1423,3 +1423,358 @@
 
 // router.refresh():
 // Refreshes the current route from the client.
+
+// 14. SERVER ACTIONS - "use server"
+
+// Server Actions are asynchronous functions that execute on the server.
+
+// They are useful for modifying data.
+
+// Common operations:
+
+// Registration.
+// Login.
+// Updating profiles.
+// Creating products.
+// Deleting records.
+// Submitting forms.
+// Updating orders.
+
+// "use server" tells React/Next.js that the function is a Server Function.
+
+// IMPORTANT:
+
+// "use server" and "use client" have different purposes.
+
+// "use client":
+// Defines a Client Component entry point.
+
+// "use server":
+// Defines a Server Function.
+
+// A. SERVER ACTION IN A SEPARATE FILE
+
+// app/actions.js
+
+// "use server";
+
+// export async function createProduct(formData) {
+//
+//     const name = formData.get("name");
+//
+//     const price = Number(formData.get("price"));
+//
+//     // Validate input on the server.
+//
+//     if (!name || !Number.isFinite(price) || price <= 0) {
+//         throw new Error("Invalid product information");
+//     }
+//
+//     // Save product into MongoDB or another database.
+//
+//     await db.product.create({
+//         data: {
+//             name,
+//             price
+//         }
+//     });
+//
+//     return { success: true };
+// }
+
+// B. CALL SERVER ACTION FROM A FORM
+
+// app/products/create/page.js
+
+// import { createProduct } from "@/app/actions";
+
+// export default function CreateProductPage() {
+//
+//     return (
+//         <form action={createProduct}>
+//
+//             <input
+//                 name="name"
+//                 placeholder="Product Name"
+//                 required
+//             />
+//
+//             <input
+//                 name="price"
+//                 type="number"
+//                 placeholder="Price"
+//                 required
+//             />
+//
+//             <button type="submit">
+//                 Create Product
+//             </button>
+//
+//         </form>
+//     );
+// }
+
+// Explanation:
+
+// 1. User submits the form.
+// 2. Browser sends FormData.
+// 3. Server Action executes on the server.
+// 4. Input is validated.
+// 5. Database is updated.
+
+// We do not need to manually create a fetch request for this form submission.
+
+// C. SERVER ACTION INSIDE A SERVER COMPONENT
+
+// A Server Action can also be defined inside a Server Component.
+
+// Example:
+
+// export default function Page() {
+//
+//     async function handleSubmit(formData) {
+//
+//         "use server";
+//
+//         const name = formData.get("name");
+//
+//         // Save data in database.
+//     }
+//
+//     return (
+//         <form action={handleSubmit}>
+//             <input name="name" />
+//             <button>Submit</button>
+//         </form>
+//     );
+// }
+
+// The inline function must be asynchronous.
+
+// D. IMPORTANT SERVER ACTION SECURITY
+
+// Server Actions are not automatically secure merely because they run on the server.
+
+// Treat them like public server endpoints.
+
+// Always:
+// 1. Authenticate the user.
+// 2. Authorize the requested operation.
+// 3. Validate all submitted values.
+// 4. Verify resource ownership.
+// 5. Protect sensitive operations.
+// 6. Handle unexpected errors.
+// 7. Avoid exposing secret information.
+
+// Example:
+
+// A user should not be able to delete another user's product simply by changing an ID.
+
+// Check permissions on the server.
+
+// Never trust:
+// Hidden form fields.
+// Client-side validation alone.
+// User-submitted IDs.
+// Browser state.
+
+// IMPORTANT:
+
+// Use Server Actions mainly for mutations.
+
+// Use Route Handlers when you need a conventional HTTP API for external clients or other systems.
+
+// 15. FORM HANDLING - useActionState
+
+// React provides useActionState() to manage the state returned by an Action.
+
+// It is particularly useful for:
+
+// 1. Form submission.
+// 2. Loading state.
+// 3. Validation errors.
+// 4. Success messages.
+// 5. Preserving submitted values.
+
+// Import:
+
+// import { useActionState } from "react";
+
+// IMPORTANT:
+
+// useActionState is a React hook.
+
+// It is not imported from next/navigation or next/cache.
+
+// A. CREATE SERVER ACTION
+
+// app/actions.js
+
+// "use server";
+
+// export async function registerUser(previousState, formData) {
+//
+//     const name = formData.get("name");
+//
+//     const email = formData.get("email");
+//
+//     if (!name || !email) {
+//
+//         return {
+//             error: "All fields are required",
+//             success: null
+//         };
+//     }
+//
+//     // Add server-side validation,
+//     // check existing user and save to database.
+//
+//     return {
+//         error: null,
+//         success: "Registration successful!"
+//     };
+// }
+
+// IMPORTANT:
+
+// When used with useActionState(), the Server Action receives:
+
+// First argument:
+// Previous state.
+
+// Second argument:
+// Submitted FormData.
+
+// B. CLIENT FORM COMPONENT
+
+// "use client";
+
+// import { useActionState } from "react";
+
+// import { registerUser } from "@/app/actions";
+
+// const initialState = {
+//     error: null,
+//     success: null
+// };
+
+// export default function RegisterForm() {
+//
+//     const [state, formAction, isPending] = useActionState(
+//         registerUser,
+//         initialState
+//     );
+//
+//     return (
+//         <form action={formAction}>
+//
+//             <input
+//                 name="name"
+//                 placeholder="Name"
+//                 required
+//                 disabled={isPending}
+//             />
+//
+//             <input
+//                 name="email"
+//                 type="email"
+//                 placeholder="Email"
+//                 required
+//                 disabled={isPending}
+//             />
+//
+//             <button disabled={isPending}>
+//                 {isPending ? "Registering..." : "Register"}
+//             </button>
+//
+//             {state.error && <p>{state.error}</p>}
+//
+//             {state.success && <p>{state.success}</p>}
+//
+//         </form>
+//     );
+// }
+
+// C. UNDERSTANDING THE RETURN VALUES
+
+// const [state, formAction, isPending] = useActionState(...);
+
+// state:
+// Contains the latest state returned by the Action.
+
+// formAction:
+// Function connected to the form.
+
+// isPending:
+// Boolean indicating whether the Action is running.
+
+// Example:
+
+// isPending = true
+// Means submission is processing.
+
+// isPending = false
+// Means no submission is currently processing.
+
+// D. VALIDATION ERRORS VS UNEXPECTED ERRORS
+
+// Known errors:
+// Examples:
+// Missing email.
+// Invalid password.
+// Product unavailable.
+// Insufficient stock.
+
+// Return these as part of the Action state.
+
+// Example:
+
+// return {
+//     error: "Email already exists"
+// };
+
+// Unexpected errors:
+// Examples:
+// Database connection failure.
+// Programming error.
+// Unexpected server exception.
+
+// Throw the error and handle it through an appropriate error boundary or server error handling.
+
+// IMPORTANT:
+
+// Do not expose database errors or sensitive internal server information to the user.
+
+// E. useFormStatus()
+
+// React also provides useFormStatus().
+
+// It is useful when a child component needs to know whether its parent form is submitting.
+
+// Example:
+
+// "use client";
+
+// import { useFormStatus } from "react-dom";
+
+// function SubmitButton() {
+//
+//     const { pending } = useFormStatus();
+//
+//     return (
+//         <button disabled={pending}>
+//             {pending ? "Submitting..." : "Submit"}
+//         </button>
+//     );
+// }
+
+// IMPORTANT:
+
+// useFormStatus() must be used inside a component that is rendered within the form.
+
+// It cannot monitor a form from the same component that defines that form.
+
+// Use:
+// useActionState for Action result and pending state.
+
+// useFormStatus for form submission status in children.
