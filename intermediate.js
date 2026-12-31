@@ -1123,3 +1123,303 @@
 
 // Cache Components are opt-in in Next.js 16.
 // Do not assume "use cache" works without enabling the required configuration.
+
+// 12. TIME-BASED REVALIDATION
+
+// Revalidation means updating cached information after a particular time or when requested.
+
+// Example problem:
+
+// A product is updated in the database.
+
+// But an old cached product list is still being displayed.
+
+// Revalidation makes the cached data fresh again.
+
+// A. CACHE COMPONENTS - cacheLife()
+
+// Example:
+
+// import { cacheLife } from "next/cache";
+
+// export async function getProducts() {
+//
+//     "use cache";
+//
+//     cacheLife("minutes");
+//
+//     return await db.product.findMany();
+// }
+
+// The cache profile determines when cached data should be considered stale and refreshed.
+
+// Example:
+// With the "minutes" profile, the server revalidates according to that profile's timing.
+
+// B. FETCH REVALIDATION - PREVIOUS CACHING MODEL
+
+// You may also encounter this syntax in projects that are not using Cache Components.
+
+// Example:
+
+// const response = await fetch(
+//     "https://api.example.com/products",
+//     {
+//         next: {
+//             revalidate: 60
+//         }
+//     }
+// );
+
+// Explanation:
+
+// revalidate: 60 means the cache becomes eligible for revalidation after 60 seconds.
+
+// Another example:
+
+// fetch(url, {
+//     cache: "no-store"
+// });
+
+// no-store means do not use the persistent Data Cache for this request.
+
+// Another example:
+
+// fetch(url, {
+//     cache: "force-cache"
+// });
+
+// force-cache opts into caching the request.
+
+// IMPORTANT:
+
+// Next.js 15 and later changed important caching defaults.
+
+// Do not assume every fetch request is automatically cached.
+
+// In Next.js 16 with Cache Components enabled, prefer "use cache" and cacheLife() for the new
+// component/function-level caching model.
+
+// Do not mix old and new caching examples blindly.
+
+// 13. ON-DEMAND REVALIDATION
+
+// Time-based revalidation updates data based on time.
+
+// On-demand revalidation updates data when an event happens.
+
+// Example:
+
+// An admin updates a product.
+
+// We want the website to display the updated product without waiting for the next scheduled revalidation.
+
+// Next.js provides:
+
+// 1. revalidatePath()
+// 2. revalidateTag()
+// 3. updateTag()
+// 4. refresh()
+
+// A. revalidatePath()
+
+// revalidatePath() invalidates cached data
+// associated with a particular path.
+
+// Import:
+
+// import { revalidatePath } from "next/cache";
+
+// Example:
+
+// revalidatePath("/products");
+
+// This invalidates the /products route.
+
+// Another example:
+
+// revalidatePath("/products/101");
+
+// Invalidates a specific product page.
+
+// Dynamic route example:
+
+// revalidatePath("/products/[id]", "page");
+
+// This targets the dynamic product page route.
+
+// Layout example:
+
+// revalidatePath("/dashboard", "layout");
+
+// This targets the dashboard layout and its nested routes.
+
+// Use cases:
+
+// Product updated.
+// Blog post edited.
+// Dashboard information changed.
+// A page needs fresh content.
+
+// Can be used inside:
+// Server Actions.
+// Route Handlers.
+
+// B. revalidateTag()
+
+// revalidateTag() invalidates data associated with a particular cache tag.
+
+// Import:
+
+// import { revalidateTag } from "next/cache";
+
+// First, add a tag to cached data.
+
+// import { cacheLife, cacheTag } from "next/cache";
+
+// export async function getProducts() {
+//
+//     "use cache";
+//
+//     cacheLife("hours");
+//
+//     cacheTag("products");
+//
+//     return await db.product.findMany();
+// }
+
+// Now invalidate that tag:
+
+// revalidateTag("products", "max");
+
+// Explanation:
+
+// All cached data associated with "products" is marked stale.
+
+// The recommended "max" profile uses stale-while-revalidate behaviour.
+
+// This means:
+// Existing cached data can be served while fresh data is generated in the background.
+
+// IMPORTANT:
+
+// In Next.js 16, use the second argument.
+
+// Older syntax:
+
+// revalidateTag("products");
+
+// This single-argument form is deprecated.
+
+// Can be used inside:
+// Server Actions.
+// Route Handlers.
+
+// C. updateTag()
+
+// updateTag() immediately expires cached data associated with a particular tag.
+
+// Import:
+
+// import { updateTag } from "next/cache";
+
+// Example:
+
+// updateTag("products");
+
+// Difference from revalidateTag():
+
+// revalidateTag("products", "max"):
+
+// Marks data as stale. Can serve old data while fresh data loads.
+
+// updateTag("products"):
+
+// Expires the cached data immediately. The next read waits for fresh data.
+
+// Use updateTag() when the user expects to immediately see their own changes.
+
+// Example:
+// User updates their profile.
+// User expects the latest profile immediately.
+
+// IMPORTANT:
+
+// updateTag() can ONLY be used inside Server Actions.
+
+// It cannot be used inside Client Components or Route Handlers.
+
+// D. refresh()
+
+// refresh() refreshes the current route's dynamic work from a Server Action.
+
+// Import:
+
+// import { refresh } from "next/cache";
+
+// Example:
+
+// "use server";
+
+// import { refresh } from "next/cache";
+
+// export async function refreshDashboard() {
+//
+//     // Perform a server-side operation.
+//
+//     refresh();
+// }
+
+// Important:
+
+// refresh() does not invalidate server-side cached data.
+
+// It reruns dynamic work for the current route.
+
+// It is useful when a Server Action needs to refresh the current page without invalidating cached data.
+
+// Only available inside Server Actions.
+
+// E. router.refresh()
+
+// This is different from refresh().
+
+// In a Client Component:
+
+// "use client";
+
+// import { useRouter } from "next/navigation";
+
+// export default function RefreshButton() {
+//
+//     const router = useRouter();
+//
+//     return (
+//         <button onClick={() => router.refresh()}>
+//             Refresh
+//         </button>
+//     );
+// }
+
+// router.refresh():
+// Client-side router method.
+
+// refresh():
+// Server Action API imported from next/cache.
+
+// IMPORTANT DIFFERENCES:
+
+// revalidatePath():
+// Invalidates a particular path.
+
+// revalidateTag():
+// Marks tagged data as stale.
+
+// updateTag():
+// Immediately expires tagged data.
+
+// refresh():
+// Refreshes current route's dynamic work without invalidating server cache.
+
+// router.refresh():
+// Refreshes the current route from the client.
