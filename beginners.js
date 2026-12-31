@@ -1083,3 +1083,413 @@
 // IMPORTANT:
 // Prefetching is mainly a production navigation optimization.
 // Do not assume that development mode will behave identically.
+
+// 21. LAYOUT DEDUPLICATION
+
+// Next.js 16 includes improved routing and prefetching.
+
+// Layout deduplication means:
+// When multiple links share the same layout,
+// Next.js can download that shared layout only once during prefetching.
+
+// Example:
+
+// /products/101
+// /products/102
+// /products/103
+
+// All three routes may share:
+// Root Layout
+// Products Layout
+
+// Without deduplication, shared layout data could be unnecessarily transferred multiple times.
+
+// With layout deduplication:
+// Shared layout data is reused.
+
+// Next.js 16 also supports incremental prefetching.
+
+// Incremental prefetching means:
+// Next.js fetches only the route segments that are not already available in the navigation cache.
+
+// Benefits:
+
+// 1. Less repeated data transfer.
+// 2. Better prefetching efficiency.
+// 3. Faster navigation.
+// 4. Better performance across many related links.
+
+// Important:
+// You do not need to implement layout deduplication manually.
+// Next.js handles it internally.
+
+// 22. ASYNC REQUEST APIS
+
+// Modern Next.js uses asynchronous request APIs.
+
+// Important APIs:
+
+// 1. params
+// 2. searchParams
+// 3. cookies()
+// 4. headers()
+
+// In Next.js 16, access these asynchronously.
+
+// A. PARAMS
+
+// params contains dynamic route parameters.
+
+// Example route:
+
+// app/products/[id]/page.js
+
+// export default async function ProductPage({ params }) {
+//
+//     const { id } = await params;
+//
+//     return <h1>Product ID: {id}</h1>;
+// }
+
+// URL:
+// /products/101
+
+// id = "101"
+
+// Used for:
+// Product IDs.
+// User IDs.
+// Blog slugs.
+// Category names.
+
+// B. SEARCHPARAMS
+
+// searchParams contains query-string values from the URL.
+
+// Example URL:
+
+// /products?category=mobile&sort=price
+
+// Example:
+
+// app/products/page.js
+
+// export default async function ProductsPage({ searchParams }) {
+//
+//     const query = await searchParams;
+//
+//     const category = query.category;
+//     const sort = query.sort;
+//
+//     return (
+//         <div>
+//             <h1>Products</h1>
+//             <p>Category: {category}</p>
+//             <p>Sort: {sort}</p>
+//         </div>
+//     );
+// }
+
+// Explanation:
+
+// params:
+// Used for dynamic path values.
+
+// searchParams:
+// Used for query-string values.
+
+// Example:
+
+// /products/101?color=black
+
+// params:
+// { id: "101" }
+
+// searchParams:
+// { color: "black" }
+
+// Common uses:
+
+// Search filters.
+// Pagination.
+// Sorting.
+// Search keywords.
+// Category filters.
+
+// Important:
+// searchParams is a plain JavaScript object, not a URLSearchParams instance.
+
+// A query parameter appearing multiple times may contain an array of values.
+
+// Example:
+// ?tag=react&tag=nextjs
+
+// tag can contain:
+// ["react", "nextjs"]
+
+// C. COOKIES()
+
+// cookies() is used to access browser cookies from the incoming request.
+
+// Import:
+
+// import { cookies } from "next/headers";
+
+// Example:
+
+// import { cookies } from "next/headers";
+
+// export default async function ProfilePage() {
+//
+//     const cookieStore = await cookies();
+//
+//     const token = cookieStore.get("token");
+//
+//     return (
+//         <div>
+//             <h1>Profile</h1>
+//             <p>
+//                 {token ? "Cookie exists" : "No cookie found"}
+//             </p>
+//         </div>
+//     );
+// }
+
+// Common methods:
+
+// cookieStore.get("token");
+// Reads a cookie.
+
+// cookieStore.getAll();
+// Reads all cookies.
+
+// cookieStore.has("token");
+// Checks whether a cookie exists.
+
+// cookieStore.set("token", "value");
+// Sets a cookie.
+
+// cookieStore.delete("token");
+// Deletes a cookie.
+
+// IMPORTANT:
+
+// Reading cookies:
+// Can be done in Server Components.
+
+// Setting and deleting cookies:
+// Must happen in a Server Function or Route Handler.
+
+// Example of setting a cookie in a Server Function:
+
+// "use server";
+
+// import { cookies } from "next/headers";
+
+// export async function setThemeCookie() {
+//
+//     const cookieStore = await cookies();
+//
+//     cookieStore.set("theme", "dark", {
+//         httpOnly: true,
+//         secure: true,
+//         sameSite: "lax",
+//         path: "/"
+//     });
+// }
+
+// Important cookie options:
+
+// httpOnly:
+// JavaScript running in the browser cannot read the cookie.
+
+// secure:
+// Cookie is sent over HTTPS connections.
+
+// sameSite:
+// Controls cross-site cookie behaviour.
+
+// maxAge:
+// Controls how long the cookie remains valid.
+
+// path:
+// Controls which URL paths receive the cookie.
+
+// For authentication:
+// Secure cookie configuration is important.
+
+// D. HEADERS()
+
+// headers() allows us to read HTTP request headers.
+
+// Import:
+
+// import { headers } from "next/headers";
+
+// Example:
+
+// import { headers } from "next/headers";
+
+// export default async function HomePage() {
+//
+//     const headersList = await headers();
+//
+//     const userAgent = headersList.get("user-agent");
+//
+//     return (
+//         <div>
+//             <h1>Website</h1>
+//             <p>Browser information: {userAgent}</p>
+//         </div>
+//     );
+// }
+
+// Common uses:
+
+// 1. Read user-agent information.
+// 2. Read request metadata.
+// 3. Access forwarded request information.
+// 4. Inspect request headers.
+
+// Common methods:
+
+// headersList.get("user-agent");
+// Reads a particular header.
+
+// headersList.has("authorization");
+// Checks whether a header exists.
+
+// headersList.entries();
+// Reads header entries.
+
+// IMPORTANT:
+
+// headers() is asynchronous.
+
+// The Headers object returned by headers() is read-only in Server Components.
+
+// You cannot use it to directly modify the incoming request headers.
+
+// For modifying request/response headers,
+// use the appropriate Next.js request handling features.
+
+// 23. GLOBAL CSS
+
+// Global CSS applies styles across the application.
+
+// Example structure:
+
+// app/
+// |
+// |-- layout.js
+// |-- globals.css
+
+// app/globals.css
+
+// body {
+//     margin: 0;
+//     font-family: Arial, sans-serif;
+// }
+
+// h1 {
+//     color: black;
+// }
+
+// Import it inside the root layout.
+
+// app/layout.js
+
+// import "./globals.css";
+
+// export default function RootLayout({ children }) {
+//
+//     return (
+//         <html lang="en">
+//             <body>{children}</body>
+//         </html>
+//     );
+// }
+
+// Now these styles can apply throughout the application.
+
+// Common uses:
+
+// Body styling.
+// Global font settings.
+// CSS resets.
+// Common theme styles.
+
+// IMPORTANT:
+// Use global CSS for genuinely global styles.
+
+// Avoid putting every component's styles into one massive global stylesheet.
+
+// 24. CSS MODULES
+
+// CSS Modules allow component-specific styling.
+
+// They generate locally scoped class names.
+
+// This helps prevent CSS class name conflicts.
+
+// Example structure:
+
+// app/
+// |
+// |-- about/
+//     |-- page.js
+//     |-- about.module.css
+
+// about.module.css
+
+// .heading {
+//     color: blue;
+//     font-size: 30px;
+// }
+
+// .container {
+//     padding: 20px;
+// }
+
+// about/page.js
+
+// import styles from "./about.module.css";
+
+// export default function AboutPage() {
+//
+//     return (
+//         <div className={styles.container}>
+//             <h1 className={styles.heading}>
+//                 About Us
+//             </h1>
+//         </div>
+//     );
+// }
+
+// Explanation:
+
+// Import the CSS module.
+
+// Access its classes using styles.className.
+
+// Example:
+// styles.heading
+// styles.container
+
+// Benefits:
+
+// 1. Locally scoped CSS.
+// 2. Avoids class name conflicts.
+// 3. Better component organization.
+// 4. Easier maintenance.
+
+// Difference:
+
+// Global CSS:
+// Styles can affect the entire application.
+
+// CSS Modules:
+// Styles are scoped to the component or module.
+
+// Tailwind:
+// Styles are applied using utility classes.
