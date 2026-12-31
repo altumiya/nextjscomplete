@@ -846,3 +846,240 @@
 // Handles errors in the root layout or template.
 
 // Both improve the application's error experience.
+
+// 17. NOT-FOUND PAGES - not-found.js
+// not-found.js handles missing pages or resources.
+
+// Example:
+
+// app/not-found.js
+
+// export default function NotFound() {
+//
+//     return (
+//         <div>
+//             <h1>404 - Page Not Found</h1>
+//             <p>The requested page does not exist.</p>
+//         </div>
+//     );
+// }
+
+// When should it appear?
+
+// 1. When a user visits an unknown route.
+// 2. When a requested resource does not exist.
+// 3. When notFound() is called manually.
+
+// notFound() is imported from next/navigation.
+
+// Example:
+
+// app/products/[id]/page.js
+
+// import { notFound } from "next/navigation";
+
+// export default async function ProductPage({ params }) {
+//
+//     const { id } = await params;
+//
+//     const product = null; // Example: Product not found.
+//
+//     if (!product) {
+//         notFound();
+//     }
+//
+//     return <h1>Product: {id}</h1>;
+// }
+
+// When notFound() executes:
+// Next.js displays the nearest not-found.js UI.
+
+// It also produces a 404 response.
+
+// Difference:
+
+// error.js:
+// Handles unexpected errors.
+
+// not-found.js:
+// Handles missing pages or resources.
+
+// 18. CLIENT-SIDE NAVIGATION - LINK COMPONENT
+
+// Next.js provides the Link component for internal navigation.
+
+// It works similarly to React Router's Link.
+
+// Import:
+
+// import Link from "next/link";
+
+// Example:
+
+// import Link from "next/link";
+
+// export default function Navbar() {
+//
+//     return (
+//         <nav>
+//             <Link href="/">Home</Link>
+//
+//             <Link href="/about">About</Link>
+//
+//             <Link href="/contact">Contact</Link>
+//         </nav>
+//     );
+// }
+
+// Clicking About opens /about.
+
+// Advantages:
+
+// 1. Client-side navigation.
+// 2. Avoids a full browser page reload.
+// 3. Supports automatic prefetching.
+// 4. Provides faster navigation.
+// 5. Keeps shared layouts and UI.
+
+// IMPORTANT:
+
+// Use Link for internal navigation.
+
+// Use a normal <a> tag for external websites.
+
+// Example:
+
+// <a href="https://www.google.com">
+//     Google
+// </a>
+
+// 19. PROGRAMMATIC NAVIGATION - useRouter()
+
+// Sometimes we need to navigate after an action.
+
+// Example:
+// After login, redirect to dashboard.
+// After successful registration, open profile.
+// After submitting a form, redirect to another page.
+
+// For this, Next.js provides useRouter().
+
+// Import:
+
+// import { useRouter } from "next/navigation";
+
+// IMPORTANT:
+
+// useRouter() is a Client Component hook.
+
+// Therefore, use "use client".
+
+// Example:
+
+// "use client";
+
+// import { useRouter } from "next/navigation";
+
+// export default function LoginButton() {
+//
+//     const router = useRouter();
+//
+//     function handleLogin() {
+//
+//         // Example: Login was successful.
+//         router.push("/dashboard");
+//     }
+//
+//     return (
+//         <button onClick={handleLogin}>
+//             Login
+//         </button>
+//     );
+// }
+
+// Important useRouter methods:
+
+// router.push("/dashboard");
+
+// Navigates to another route.
+// Adds a new history entry.
+
+// router.replace("/dashboard");
+
+// Navigates without adding a new history entry.
+
+// router.back();
+
+// Goes to the previous browser history entry.
+
+// router.forward();
+
+// Goes to the next browser history entry.
+
+// router.refresh();
+
+// Refreshes the current route's server-rendered data.
+
+// router.prefetch("/dashboard");
+
+// Manually prefetches a route.
+
+// Difference:
+
+// Link:
+// Best for normal links and navigation.
+
+// useRouter:
+// Best for navigation triggered by functions or events.
+
+// IMPORTANT:
+// App Router uses:
+// import { useRouter } from "next/navigation";
+
+// Pages Router traditionally uses:
+// import { useRouter } from "next/router";
+
+// They are not interchangeable.
+
+// Also:
+// App Router's useRouter does not provide router.query.
+// Use the appropriate hooks or page props for URL values.
+
+// Security:
+// Do not pass untrusted or unsanitized URLs to router.push() or router.replace().
+
+// 20. PREFETCHING
+
+// Prefetching means loading a route in the background before the user actually visits it.
+
+// Example:
+
+// <Link href="/products">Products</Link>
+
+// Next.js can start fetching this route when the Link enters the viewport.
+
+// So, when the user clicks it, some of the required route data may already be available.
+
+// Benefits:
+
+// 1. Faster navigation.
+// 2. Better user experience.
+// 3. Reduced waiting after clicking a link.
+
+// Static routes:
+// Usually prefetch the complete route.
+
+// Dynamic routes:
+// May be skipped or partially prefetched, depending on their configuration and loading boundaries.
+
+// You can disable prefetching:
+
+// <Link href="/products" prefetch={false}>
+//     Products
+// </Link>
+
+// This is useful for large lists containing many links that do not necessarily need prefetching.
+
+// IMPORTANT:
+// Prefetching is mainly a production navigation optimization.
+// Do not assume that development mode will behave identically.
