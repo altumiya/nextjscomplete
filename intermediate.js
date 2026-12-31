@@ -1778,3 +1778,240 @@
 // useActionState for Action result and pending state.
 
 // useFormStatus for form submission status in children.
+
+// 16. ROUTE HANDLERS - route.js / route.ts
+
+// Route Handlers allow us to create API endpoints directly inside the Next.js App Router.
+
+// They are similar to Express routes.
+
+// Example structure:
+
+// app/
+// |
+// |-- api/
+//     |
+//     |-- products/
+//         |-- route.js
+
+// API URL:
+
+// GET    /api/products
+// POST   /api/products
+// PUT    /api/products
+// DELETE /api/products
+
+// Route Handlers use standard Web Request and Response APIs.
+
+// Supported methods:
+
+// GET
+// POST
+// PUT
+// PATCH
+// DELETE
+// HEAD
+// OPTIONS
+
+// A. GET REQUEST
+
+// app/api/products/route.js
+
+// export async function GET() {
+//
+//     const products = await db.product.findMany();
+//
+//     return Response.json(products);
+// }
+
+// Explanation:
+
+// GET is used to retrieve information.
+
+// Example request:
+// GET /api/products
+
+// Response:
+// JSON containing products.
+
+// B. POST REQUEST
+
+// export async function POST(request) {
+//
+//     const body = await request.json();
+//
+//     const { name, price } = body;
+//
+//     if (!name || !Number.isFinite(price) || price <= 0) {
+//
+//         return Response.json(
+//             { message: "Invalid product data" },
+//             { status: 400 }
+//         );
+//     }
+//
+//     const product = await db.product.create({
+//         data: {
+//             name,
+//             price
+//         }
+//     });
+//
+//     return Response.json(product, {
+//         status: 201
+//     });
+// }
+
+// Explanation:
+
+// POST creates a new resource.
+
+// request.json():
+// Reads JSON request data.
+
+// 201:
+// Indicates successful resource creation.
+
+// 400:
+// Indicates invalid request data.
+
+// C. PUT REQUEST
+
+// export async function PUT(request) {
+//
+//     const body = await request.json();
+//
+//     const { id, name, price } = body;
+//
+//     // Find the product and update its data.
+//
+//     const product = await db.product.update({
+//         where: { id },
+//         data: { name, price }
+//     });
+//
+//     return Response.json({
+//         message: "Product updated",
+//         product
+//     });
+// }
+
+// PUT is generally used for replacing or updating a resource.
+
+// Validate the ID and check whether the product exists.
+
+// Note:
+// PUT and PATCH have different HTTP semantics.
+// PATCH is commonly used for partial updates.
+
+// D. DELETE REQUEST
+
+// export async function DELETE(request) {
+//
+//     const { searchParams } = new URL(request.url);
+//
+//     const id = searchParams.get("id");
+//
+//     if (!id) {
+//
+//         return Response.json(
+//             { message: "Product ID is required" },
+//             { status: 400 }
+//         );
+//     }
+//
+//     await db.product.delete({
+//         where: { id }
+//     });
+//
+//     return Response.json({
+//         message: "Product deleted"
+//     });
+// }
+
+// DELETE removes a resource.
+
+// Example:
+// DELETE /api/products?id=101
+
+// E. DYNAMIC ROUTE HANDLER
+
+// Folder:
+
+// app/api/products/[id]/route.js
+
+// GET /api/products/101
+// PUT /api/products/101
+// DELETE /api/products/101
+
+// Example:
+
+// export async function GET(request, { params }) {
+//
+//     const { id } = await params;
+//
+//     const product = await db.product.findUnique({
+//         where: { id }
+//     });
+//
+//     if (!product) {
+//
+//         return Response.json(
+//             { message: "Product not found" },
+//             { status: 404 }
+//         );
+//     }
+//
+//     return Response.json(product);
+// }
+
+// IMPORTANT:
+
+// Next.js 16 uses asynchronous params.
+
+// Therefore:
+// const { id } = await params;
+
+// Do not blindly copy synchronous params examples from older tutorials.
+
+// F. ROUTE HANDLERS VS SERVER ACTIONS
+
+// ROUTE HANDLERS:
+
+// Work with HTTP methods.
+
+// GET, POST, PUT, PATCH, DELETE.
+
+// Useful for:
+// REST APIs.
+// Mobile applications.
+// Third-party integrations.
+// Webhooks.
+// External API consumers.
+
+// SERVER ACTIONS:
+
+// Used to execute server-side operations from application interactions.
+
+// Useful for:
+// Form submissions.
+// Creating records.
+// Updating profiles.
+// Deleting resources.
+// Mutations from React components.
+
+// Main difference:
+
+// Route Handler:
+// Explicit HTTP endpoint.
+
+// Server Action:
+// Server function invoked through React's Action mechanism.
+
+// Both execute on the server.
+
+// IMPORTANT:
+
+// Do not create unnecessary internal API requests from Server Components.
+
+// If a Server Component needs database data, call the database/data-access function directly.
