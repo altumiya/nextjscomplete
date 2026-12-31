@@ -795,3 +795,331 @@
 // Use sequential requests for dependent data.
 
 // Use parallel requests for independent data.
+
+// 10. CLIENT-SIDE DATA FETCHING
+
+// Client-side fetching means fetching data from the browser after the component loads.
+
+// It is useful when data depends on:
+
+// 1. User interaction.
+// 2. Browser APIs.
+// 3. Frequently changing information.
+// 4. Real-time updates.
+// 5. Client-side filters.
+
+// Example using useEffect:
+
+// "use client";
+
+// import { useEffect, useState } from "react";
+
+// export default function Products() {
+//
+//     const [products, setProducts] = useState([]);
+//
+//     const [loading, setLoading] = useState(true);
+//
+//     const [error, setError] = useState(null);
+//
+//     useEffect(() => {
+//
+//         async function fetchProducts() {
+//
+//             try {
+//
+//                 const response = await fetch("/api/products");
+//
+//                 if (!response.ok) {
+//                     throw new Error("Failed to fetch products");
+//                 }
+//
+//                 const data = await response.json();
+//
+//                 setProducts(data);
+//
+//             } catch (err) {
+//
+//                 setError(err.message);
+//
+//             } finally {
+//
+//                 setLoading(false);
+//
+//             }
+//         }
+//
+//         fetchProducts();
+//
+//     }, []);
+//
+//     if (loading) return <p>Loading...</p>;
+//
+//     if (error) return <p>{error}</p>;
+//
+//     return (
+//         <div>
+//             {products.map(product => (
+//                 <p key={product.id}>{product.name}</p>
+//             ))}
+//         </div>
+//     );
+// }
+
+// Explanation:
+
+// "use client" enables Client Component functionality.
+
+// useState stores products, loading and error.
+
+// useEffect runs after the component mounts.
+
+// fetch() requests data from the API.
+
+// setProducts() stores the response.
+
+// finally() stops the loading state.
+
+// IMPORTANT CLIENT-SIDE FETCHING LIBRARIES
+
+// SWR:
+
+// A React data-fetching library developed by Vercel.
+
+// Provides:
+// - Caching.
+// - Automatic revalidation.
+// - Loading states.
+// - Error handling.
+// - Focus revalidation.
+
+// Install:
+
+// npm install swr
+
+// React Query (TanStack Query):
+
+// Another popular data-fetching library.
+
+// Provides:
+// - Server state management.
+// - Caching.
+// - Background refetching.
+// - Pagination.
+// - Mutations.
+// - Query invalidation.
+
+// Install:
+
+// npm install @tanstack/react-query
+
+// When to use:
+
+// Simple initial page data:
+// Prefer Server Components.
+
+// Interactive data that changes frequently:
+// Consider SWR or React Query.
+
+// Browser-specific information:
+// Client-side fetching may be necessary.
+
+// IMPORTANT:
+
+// Avoid using useEffect for every data-fetching task.
+
+// Server Components should handle most initial data-fetching requirements.
+
+// 11. CACHE COMPONENTS AND "use cache"
+
+// Caching means storing previously generated data so that it can be reused instead of performing
+// the same expensive operation repeatedly.
+
+// Examples:
+
+// Product lists.
+// Blog posts.
+// Categories.
+// Public company information.
+// Frequently used database queries.
+
+// Next.js 16 introduces Cache Components.
+
+// Their main directive is:
+
+// "use cache";
+
+// IMPORTANT:
+
+// Enable Cache Components in next.config.ts first.
+
+// import type { NextConfig } from "next";
+
+// const nextConfig: NextConfig = {
+//     cacheComponents: true,
+//     partialPrefetching: true
+// };
+
+// export default nextConfig;
+
+// Restart the development server after changing configuration.
+
+// A. DATA-LEVEL CACHING
+
+// We can cache an individual data-fetching function.
+
+// Example:
+
+// import { cacheLife, cacheTag } from "next/cache";
+
+// export async function getProducts() {
+//
+//     "use cache";
+//
+//     cacheLife("hours");
+//
+//     cacheTag("products");
+//
+//     const products = await db.product.findMany();
+//
+//     return products;
+// }
+
+// Explanation:
+
+// "use cache":
+// Marks the function's output as cacheable.
+
+// cacheLife("hours"):
+// Defines how long the cached result remains valid.
+
+// cacheTag("products"):
+// Gives the cached result a tag that can be used for on-demand revalidation.
+
+// The next time getProducts() is called with the same cache key, Next.js can reuse its result.
+
+// B. COMPONENT-LEVEL CACHING
+
+// We can also cache an entire Server Component.
+
+// import { cacheLife } from "next/cache";
+
+// export default async function PopularProducts() {
+//
+//     "use cache";
+//
+//     cacheLife("hours");
+//
+//     const products = await db.product.findMany({
+//         take: 10
+//     });
+//
+//     return (
+//         <div>
+//             {products.map(product => (
+//                 <p key={product.id}>{product.name}</p>
+//             ))}
+//         </div>
+//     );
+// }
+
+// Here:
+// The component's output can be cached.
+
+// C. CACHE PROFILES
+
+// Next.js provides built-in cache profiles.
+
+// cacheLife("seconds");
+// For very frequently changing information.
+
+// cacheLife("minutes");
+// For frequently updated information.
+
+// cacheLife("hours");
+// For information updated several times a day.
+
+// cacheLife("days");
+// For daily updated information.
+
+// cacheLife("weeks");
+// For information updated weekly.
+
+// cacheLife("max");
+// For information that rarely changes.
+
+// The profile controls:
+// - Client-side stale period.
+// - Background revalidation period.
+// - Maximum cache lifetime.
+
+// Example:
+
+// import { cacheLife } from "next/cache";
+
+// async function getCategories() {
+//
+//     "use cache";
+//
+//     cacheLife("days");
+//
+//     return await db.category.findMany();
+// }
+
+// D. CACHE KEY
+
+// Next.js creates cache keys based on function inputs and captured values.
+
+// Example:
+
+// async function getProduct(id) {
+//
+//     "use cache";
+//
+//     return await db.product.findUnique({
+//         where: { id }
+//     });
+// }
+
+// getProduct(101) and getProduct(102) can have different cache entries.
+
+// This is useful for dynamic data.
+
+// IMPORTANT SECURITY RULE:
+
+// Do not accidentally share private user data through a shared cache.
+
+// Do not directly read cookies() or headers() inside a normal "use cache" scope.
+
+// Read request-specific values outside the cached function and pass the required values as arguments.
+
+// Example:
+
+// const cookieStore = await cookies();
+//
+// const userId = cookieStore.get("userId")?.value;
+//
+// const profile = await getCachedProfile(userId);
+
+// Carefully consider whether private information should be cached at all.
+
+// E. OTHER CACHE DIRECTIVES
+
+// "use cache: remote":
+// Uses a configured remote cache handler.
+
+// Useful when a shared cache across instances is required.
+
+// "use cache: private":
+// Supports caching functions that need request-specific
+// data such as cookies or headers, subject to its
+// documented limitations.
+
+// Start with normal "use cache" first.
+
+// Learn advanced cache variants when your application actually requires them.
+
+// IMPORTANT:
+
+// Cache Components are opt-in in Next.js 16.
+// Do not assume "use cache" works without enabling the required configuration.
