@@ -1493,3 +1493,270 @@
 
 // Tailwind:
 // Styles are applied using utility classes.
+
+// 25. TAILWIND CSS INTEGRATION
+
+// Tailwind CSS is a utility-first CSS framework.
+
+// Instead of writing separate CSS classes for everything, we use predefined utility classes.
+
+// Example without Tailwind:
+
+// .button {
+//     background-color: blue;
+//     color: white;
+//     padding: 10px 20px;
+//     border-radius: 8px;
+// }
+
+// Example with Tailwind:
+
+// <button className="bg-blue-600 text-white px-5 py-2 rounded-lg">
+//     Submit
+// </button>
+
+// Benefits:
+
+// 1. Faster styling.
+// 2. Responsive design.
+// 3. Consistent spacing.
+// 4. Easy customization.
+// 5. Less need for separate CSS files.
+
+// EASIEST INSTALLATION:
+
+// Select Tailwind CSS during create-next-app setup.
+
+// Next.js configures the required integration.
+
+// For a current Next.js 16 + Turbopack setup, a manual installation uses:
+
+// npm install -D tailwindcss @tailwindcss/turbopack
+
+// Add the loader in next.config.ts:
+
+// import type { NextConfig } from "next";
+
+// const nextConfig: NextConfig = {
+//     turbopack: {
+//         rules: {
+//             "*.css": {
+//                 loaders: ["@tailwindcss/turbopack"]
+//             }
+//         }
+//     }
+// };
+
+// export default nextConfig;
+
+// Add this to app/globals.css:
+
+// @import "tailwindcss";
+
+// Import globals.css inside app/layout.js.
+
+// Now Tailwind utilities are available.
+
+// Common utility examples:
+
+// text-center
+// Centers text.
+
+// text-xl
+// Sets text size.
+
+// font-bold
+// Makes text bold.
+
+// bg-blue-500
+// Sets background colour.
+
+// text-white
+// Sets text colour.
+
+// p-4
+// Adds padding.
+
+// m-4
+// Adds margin.
+
+// rounded-lg
+// Adds rounded corners.
+
+// flex
+// Enables flexbox.
+
+// items-center
+// Aligns items vertically.
+
+// justify-center
+// Aligns items horizontally.
+
+// grid
+// Enables CSS grid.
+
+// gap-4
+// Adds spacing between grid items.
+
+// Responsive example:
+
+// <div className="text-sm md:text-lg lg:text-2xl">
+//     Responsive Text
+// </div>
+
+// Explanation:
+
+// sm = small breakpoint and above.
+// md = medium breakpoint and above.
+// lg = large breakpoint and above.
+
+// Tailwind can also be combined with CSS Modules and normal CSS.
+
+// 26. STATIC ASSETS - PUBLIC DIRECTORY
+
+// The public/ directory stores publicly accessible files.
+
+// Example:
+
+// public/
+// |
+// |-- logo.png
+// |-- banner.jpg
+// |-- favicon.ico
+// |-- images/
+//     |-- product.jpg
+
+// Files inside public/ can be accessed using /.
+
+// Example:
+
+// public/logo.png
+
+// Use:
+
+// <img src="/logo.png" alt="Website Logo" />
+
+// Example:
+
+// public/images/product.jpg
+
+// Use:
+
+// <img
+//     src="/images/product.jpg"
+//     alt="Product"
+// />
+
+// The /public prefix is not included in the URL.
+
+// public/logo.png
+// URL: /logo.png
+
+// public/images/product.jpg
+// URL: /images/product.jpg
+
+// IMPORTANT:
+
+// Public files are accessible to visitors.
+
+// Do not store passwords, private documents, secret keys or confidential files inside public/.
+
+// NEXT.JS IMAGE COMPONENT:
+
+// Next.js also provides an Image component for image optimization.
+
+// Import:
+
+// import Image from "next/image";
+
+// Example:
+
+// <Image
+//     src="/logo.png"
+//     alt="Website Logo"
+//     width={200}
+//     height={100}
+// />
+
+// Benefits of next/image:
+
+// 1. Image optimization.
+// 2. Responsive image delivery.
+// 3. Lazy loading by default in common cases.
+// 4. Better image performance.
+
+// For remote images, configure the permitted image
+// sources in next.config.ts.
+
+// Difference:
+
+// public/:
+// Stores static assets.
+
+// next/image:
+// Displays images with Next.js image optimization.
+
+// 27. QUICK REVISION - IMPORTANT DIFFERENCES
+
+// page.js:
+// Defines the UI for a route.
+
+// layout.js:
+// Shared UI that persists across navigation.
+
+// template.js:
+// Shared UI that remounts on navigation.
+
+// loading.js:
+// Displays loading UI.
+
+// error.js:
+// Handles unexpected errors within a route segment.
+
+// global-error.js:
+// Handles errors in the root layout or template.
+
+// not-found.js:
+// Handles missing routes or resources.
+
+// [id]:
+// One dynamic route segment.
+
+// [...slug]:
+// One or more dynamic route segments.
+
+// [[...slug]]:
+ // Zero or more dynamic route segments.
+
+// Link:
+// Declarative internal navigation.
+
+// useRouter:
+// Programmatic navigation.
+
+// params:
+// Dynamic values from the route path.
+
+// searchParams:
+// Query-string values.
+
+// cookies():
+// Reads request cookies and can set/delete cookies in Server Functions or Route Handlers.
+
+// headers():
+// Reads incoming HTTP request headers.
+
+// Global CSS:
+// Application-wide styling.
+
+// CSS Modules:
+// Locally scoped styling.
+
+// Tailwind:
+// Utility-based styling.
+
+// public/:
+// Public static assets.
+
+// Turbopack:
+// Next.js bundler used by default in Next.js 16.
