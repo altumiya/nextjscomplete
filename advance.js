@@ -2929,3 +2929,847 @@
 // Do not use after() as a replacement for durable background processing.
 
 // Its execution depends on the hosting runtime and configured execution limits.
+
+// 33. WEBHOOKS
+
+// A webhook is an HTTP request sent by an external application when an event occurs.
+
+// Examples:
+
+// Payment successful.
+// Payment failed.
+// Order shipped.
+// Booking confirmed.
+// Subscription renewed.
+
+// Example payment flow:
+
+// 1. User makes a payment.
+
+// 2. Payment gateway processes it.
+
+// 3. Payment gateway sends a webhook.
+
+// 4. Next.js receives the webhook.
+
+// 5. Server verifies the signature.
+
+// 6. Server updates the database.
+
+// 7. User's order becomes paid.
+
+// Example structure:
+
+// app/api/webhooks/payment/route.js
+
+// export async function POST(request) {
+//
+//     const body = await request.text();
+//
+//     const signature = request.headers.get("x-signature");
+//
+//     // Verify signature using the provider's SDK.
+//
+//     // Parse event only after proper verification.
+//
+//     // Check whether event was already processed.
+//
+//     // Update database.
+//
+//     return Response.json({
+//         received: true
+//     });
+// }
+
+// IMPORTANT:
+
+// Always verify webhook signatures.
+
+// Prevent replay attacks.
+
+// Handle duplicate events safely.
+
+// Use idempotency.
+
+// Do not trust webhook data without verification.
+
+// 34. INSTRUMENTATION AND MONITORING
+
+// Instrumentation means collecting information about how your application behaves.
+
+// It helps track:
+
+// Errors.
+// Slow requests.
+// Database operations.
+// External API calls.
+// Performance.
+// Application health.
+
+// Next.js supports an instrumentation.js file.
+
+// Example location:
+
+// instrumentation.js
+
+// export async function register() {
+//
+//     // Initialize monitoring or observability tools.
+//
+// }
+
+// The register() function is called when the Next.js server starts.
+
+// Common monitoring tools:
+
+// OpenTelemetry.
+// Sentry.
+// Datadog.
+// Other application monitoring services.
+
+// LOGGING
+
+// Common log levels:
+
+// INFO:
+// Normal application events.
+
+// WARN:
+// Potential problems.
+
+// ERROR:
+// Something failed.
+
+// DEBUG:
+// Detailed debugging information.
+
+// Example:
+
+// console.info("Booking created");
+
+// console.warn("Payment pending");
+
+// console.error("Database request failed");
+
+// IMPORTANT:
+
+// Never log:
+// Passwords.
+// Session tokens.
+// API secrets.
+// Sensitive personal information.
+
+// ERROR MONITORING
+
+// Track:
+// API errors.
+// Server exceptions.
+// Failed database queries.
+// Authentication problems.
+// Slow requests.
+
+// Production monitoring helps identify problems that do not appear during local development.
+
+// 35. TESTING
+
+// Testing verifies that the application behaves correctly.
+
+// IMPORTANT TESTING TYPES:
+
+// 1. Unit Testing.
+// 2. Integration Testing.
+// 3. End-to-End Testing.
+
+// A. UNIT TESTING
+
+// Tests a small individual function.
+
+// Example:
+
+// function add(a, b) {
+//
+//     return a + b;
+//
+// }
+
+// Expected:
+
+// add(2, 3) === 5
+
+// Common tools:
+
+// Jest.
+// Vitest.
+
+// B. INTEGRATION TESTING
+
+// Tests whether multiple parts work together.
+
+// Examples:
+
+// API + Database.
+// Authentication + Session.
+// Server Action + Database.
+// Service + DAL.
+
+// C. END-TO-END TESTING
+
+// Tests the complete application workflow.
+
+// Example:
+
+// 1. Open website.
+// 2. Register.
+// 3. Login.
+// 4. Open dashboard.
+// 5. Create product.
+// 6. Verify product appears.
+
+// Common tools:
+
+// Playwright.
+// Cypress.
+
+// Playwright is a popular choice for Next.js end-to-end testing.
+
+// D. WHAT SHOULD YOU TEST?
+
+// Login and registration.
+// Permission checks.
+// Server Actions.
+// Route Handlers.
+// Form validation.
+// Payment flows.
+// Booking workflows.
+// Error boundaries.
+// Navigation.
+// Search and pagination.
+
+// IMPORTANT:
+
+// Test security rules as well as successful workflows.
+
+// 36. DEPLOYMENT
+
+// Deployment means making your application available in a production environment.
+
+// DEVELOPMENT:
+
+// npm run dev
+
+// Builds and runs the development server.
+
+// PRODUCTION BUILD:
+
+// npm run build
+
+// Creates an optimized production build.
+
+// PRODUCTION SERVER:
+
+// npm start
+
+// Runs the built application.
+
+// IMPORTANT:
+
+// npm start normally requires a successful build first.
+
+// ENVIRONMENT VARIABLES
+
+// Development:
+// .env.local
+
+// Production:
+// Configure secrets in your hosting platform.
+
+// Never commit production secrets to Git.
+
+// DEPLOYMENT PLATFORMS
+
+// Vercel.
+// Netlify.
+// Cloud hosting providers.
+// Container hosting.
+// Self-hosted Node.js servers.
+
+// Choose based on:
+// Framework support.
+// Pricing.
+// Database connectivity.
+// Storage.
+// Background processing.
+// Scaling requirements.
+
+// STATIC EXPORT
+
+// Static export generates static HTML, CSS and JavaScript files.
+
+// Configuration:
+
+// next.config.ts
+
+// const nextConfig = {
+//
+//     output: "export"
+//
+// };
+
+// export default nextConfig;
+
+// Suitable for applications that can operate without a Next.js runtime server.
+
+// IMPORTANT:
+
+// Some dynamic Next.js features require a server runtime and are not available in static export mode.
+
+// STANDALONE OUTPUT
+
+// Useful for Node.js and Docker deployments.
+
+// next.config.ts
+
+// const nextConfig = {
+//
+//     output: "standalone"
+//
+// };
+
+// export default nextConfig;
+
+// This produces a minimal server output with required dependencies.
+
+// Useful for containerized deployment.
+
+// DOCKER
+
+// Docker packages an application with its runtime dependencies.
+
+// Common benefits:
+
+// Consistent environments.
+// Easier deployment.
+// Isolation.
+// Portability.
+// Scaling.
+
+// Basic workflow:
+
+// 1. Create Dockerfile.
+// 2. Build Docker image.
+// 3. Run container.
+// 4. Configure environment variables.
+// 5. Connect database and storage.
+// 6. Deploy container.
+
+// CI/CD
+
+// CI = Continuous Integration.
+
+// Automatically checks code when changes are pushed to a repository.
+
+// CD = Continuous Delivery or Deployment.
+
+// Automates releasing the application.
+
+// Example workflow:
+
+// Developer pushes code to GitHub.
+
+// GitHub Actions runs:
+
+// 1. Install dependencies.
+// 2. Run lint.
+// 3. Run tests.
+// 4. Run production build.
+// 5. Deploy if checks pass.
+
+// IMPORTANT:
+
+// Run production builds and tests before deploying.
+
+// 37. CORE WEB VITALS
+
+// Core Web Vitals are metrics that measure user experience and website performance.
+
+// Three important metrics:
+
+// A. LCP - Largest Contentful Paint
+
+// Measures how quickly the main content becomes visible.
+
+// Good target:
+// 2.5 seconds or less.
+
+// Improve through:
+// Image optimization.
+// Faster server response.
+// Preloading critical images.
+// Better caching.
+// CDN delivery.
+
+// B. INP - Interaction to Next Paint
+
+// Measures interaction responsiveness.
+
+// Good target:
+// 200 milliseconds or less.
+
+// Improve through:
+// Smaller JavaScript bundles.
+// Faster event handlers.
+// Less main-thread work.
+// Efficient component rendering.
+
+// C. CLS - Cumulative Layout Shift
+
+// Measures unexpected page movement.
+
+// Good target:
+// 0.1 or less.
+
+// Improve through:
+// Image dimensions.
+// Reserved image space.
+// Correct font loading.
+// Avoiding unexpected content insertion.
+
+// OTHER USEFUL METRICS:
+
+// TTFB:
+// Time to First Byte.
+
+// FCP:
+// First Contentful Paint.
+
+// These help understand loading performance.
+
+// IMPORTANT:
+
+// Measure actual performance using real-user data whenever possible.
+
+// 38. ACCESSIBILITY
+
+// Accessibility means making applications usable by people with different abilities.
+
+// Important practices:
+
+// 1. Semantic HTML.
+// 2. Image alt text.
+// 3. Proper form labels.
+// 4. Keyboard navigation.
+// 5. Colour contrast.
+// 6. Meaningful headings.
+// 7. Accessible buttons.
+// 8. Screen reader support.
+// 9. Clear error messages.
+
+// Example:
+
+// <label htmlFor="email">Email</label>
+
+// <input
+//     id="email"
+//     type="email"
+//     name="email"
+// />
+
+// Prefer semantic buttons and links.
+
+// Do not use clickable divs when a proper button is appropriate.
+
+// Accessibility improves usability for everyone.
+
+
+// 39. CACHING AND SECURITY IN PRODUCTION
+
+// Caching improves performance, but incorrect caching can expose private information.
+
+// PUBLIC DATA:
+
+// Product categories.
+// Public blog posts.
+// Public park information.
+// Public website content.
+
+// Can often be cached.
+
+// PRIVATE DATA:
+
+// Personal profile.
+// Booking history.
+// Payment details.
+// Admin information.
+// Private messages.
+
+// Must be handled with strict access control.
+
+// IMPORTANT:
+
+// Never put user-specific private data into a shared public cache.
+
+// Include the correct user or tenant identity in cache keys when such data is intentionally cached.
+
+// Verify authorization on each protected data access.
+
+// Revalidate cached data after important mutations.
+
+
+// 40. MULTI-TENANT ARCHITECTURE
+
+// Multi-tenancy means one application serves multiple organizations or customers.
+
+// Example:
+
+// Company A:
+// Users, products and orders.
+
+// Company B:
+// Separate users, products and orders.
+
+// Both use the same application.
+
+// Common approaches:
+
+// 1. Separate databases.
+// 2. Separate collections or schemas.
+// 3. Shared tables with tenant IDs.
+
+// Example data:
+
+// {
+//     id: "101",
+//     tenantId: "companyA",
+//     name: "Product One"
+// }
+
+// IMPORTANT:
+
+// Every tenant-specific database query must verify tenant ownership.
+
+// Never trust tenantId sent by the browser.
+
+// Determine the tenant using trusted server-side authentication and routing logic.
+
+// Useful for:
+// SaaS platforms.
+// Business management systems.
+// Enterprise dashboards.
+
+
+// 41. FEATURE FLAGS
+
+// Feature flags control whether certain features are enabled or disabled.
+
+// Example:
+
+// const featureFlags = {
+//
+//     newDashboard: true,
+//
+//     newPaymentFlow: false,
+//
+//     betaSearch: true
+//
+// };
+
+// Usage:
+
+// if (featureFlags.newDashboard) {
+//
+//     // Show new dashboard.
+//
+// } else {
+//
+//     // Show old dashboard.
+//
+// }
+
+// Benefits:
+
+// 1. Gradual feature rollout.
+// 2. Beta testing.
+// 3. A/B testing.
+// 4. Safer deployments.
+// 5. Easy feature control.
+
+// For production applications, use a proper feature flag service when centralized management is required.
+
+// 42. API VERSIONING
+
+// API versioning helps maintain compatibility when backend APIs change.
+
+// Example:
+
+// /api/v1/products
+
+// /api/v2/products
+
+// Why version APIs?
+
+// Existing clients may depend on older responses.
+
+// New changes should not unexpectedly break existing clients.
+
+// Useful for:
+
+// Mobile applications.
+// Third-party integrations.
+// Large backend systems.
+// Public APIs.
+
+// IMPORTANT:
+
+// Not every internal Route Handler needs versioning.
+
+// Use it when multiple clients or compatibility requirements justify it.
+
+
+// 43. PRODUCTION PROJECT ARCHITECTURE
+
+// Example structure for a large Next.js application:
+
+// my-next-app/
+// |
+// |-- app/
+// |   |
+// |   |-- (website)/
+// |   |   |-- layout.js
+// |   |   |-- page.js
+// |   |   |-- about/
+// |   |   |-- products/
+// |   |
+// |   |-- (auth)/
+// |   |   |-- login/
+// |   |   |-- register/
+// |   |
+// |   |-- (dashboard)/
+// |   |   |-- dashboard/
+// |   |   |-- users/
+// |   |   |-- orders/
+// |   |
+// |   |-- api/
+// |   |   |-- products/
+// |   |   |   |-- route.js
+// |   |   |-- webhooks/
+// |   |       |-- payment/
+// |   |           |-- route.js
+// |   |
+// |   |-- layout.js
+// |   |-- globals.css
+// |   |-- error.js
+// |   |-- not-found.js
+// |
+// |-- components/
+// |   |-- ui/
+// |   |-- common/
+// |   |-- forms/
+// |   |-- dashboard/
+// |
+// |-- actions/
+// |   |-- authActions.js
+// |   |-- productActions.js
+// |
+// |-- lib/
+// |   |-- database.js
+// |   |-- auth.js
+// |   |-- session.js
+// |   |-- dal.js
+// |   |-- utils.js
+// |
+// |-- services/
+// |   |-- productService.js
+// |   |-- emailService.js
+// |
+// |-- schemas/
+// |   |-- productSchema.js
+// |   |-- userSchema.js
+// |
+// |-- hooks/
+// |   |-- useDebounce.js
+// |
+// |-- messages/
+// |   |-- en.json
+// |   |-- hi.json
+// |
+// |-- public/
+// |
+// |-- proxy.js
+// |-- instrumentation.js
+// |-- next.config.ts
+// |-- package.json
+// |-- .env.local
+
+// FOLDER RESPONSIBILITIES:
+
+// app/:
+// Routing, pages, layouts and Route Handlers.
+
+// components/:
+// Reusable UI components.
+
+// actions/:
+// Server Actions.
+
+// lib/:
+// Database, authentication, sessions and utilities.
+
+// services/:
+// Business logic and external services.
+
+// schemas/:
+// Validation schemas.
+
+// hooks/:
+// Custom React hooks.
+
+// messages/:
+// Translation files.
+
+// public/:
+// Public assets.
+
+// proxy.js:
+// Request interception.
+
+// instrumentation.js:
+// Application monitoring initialization.
+
+// IMPORTANT:
+
+// This is an example architecture.
+
+// You do not need every folder in every project.
+
+// Organize according to application complexity.
+
+// 44. NEXT.JS ADVANCED - FINAL REVISION
+
+// ROUTE GROUPS:
+// Organize routes without changing URLs.
+
+// PRIVATE FOLDERS:
+// Keep internal files out of routing.
+
+// PARALLEL ROUTES:
+// Render multiple route sections simultaneously.
+
+// INTERCEPTING ROUTES:
+// Display another route within the current layout.
+
+// PROXY:
+// Intercepts requests before route completion.
+
+// AUTHENTICATION:
+// Verifies user identity.
+
+// AUTHORIZATION:
+// Checks user permissions.
+
+// SESSION:
+// Maintains authenticated state.
+
+// RBAC:
+// Assigns permissions through roles.
+
+// DAL:
+// Centralizes secure data access.
+
+// DTO:
+// Controls the data returned to clients.
+
+// SERVER-ONLY:
+// Prevents accidental client imports of server modules.
+
+// ENVIRONMENT VARIABLES:
+// Store configuration and secrets.
+
+// NEXT_PUBLIC_:
+// Exposes values to browser JavaScript.
+
+// NEXT/IMAGE:
+// Optimizes images.
+
+// NEXT/FONT:
+// Optimizes fonts.
+
+// NEXT/SCRIPT:
+// Manages third-party scripts.
+
+// DYNAMIC IMPORT:
+// Loads code when required.
+
+// REACT COMPILER:
+// Automatically optimizes many React rendering patterns.
+
+// BUNDLE ANALYZER:
+// Identifies large dependencies and bundles.
+
+// METADATA:
+// Defines page information for SEO.
+
+// GENERATEMETADATA:
+// Creates route-specific metadata.
+
+// OPEN GRAPH:
+// Controls social media link previews.
+
+// SITEMAP:
+// Helps search engines discover URLs.
+
+// ROBOTS:
+// Provides crawler instructions.
+
+// HREFLANG:
+// Identifies localized page versions.
+
+// JSON-LD:
+// Adds structured data for search engines.
+
+// I18N:
+// Supports multiple languages and regions.
+
+// GENERATESTATICPARAMS:
+// Defines dynamic routes for prerendering.
+
+// SERVICE LAYER:
+// Contains business logic.
+
+// CONNECTION POOLING:
+// Reuses database connections.
+
+// BACKGROUND JOBS:
+// Handles lengthy asynchronous tasks.
+
+// AFTER():
+// Executes suitable work after a response.
+
+// WEBHOOKS:
+// Receives events from external services.
+
+// INSTRUMENTATION:
+// Initializes monitoring and observability.
+
+// TESTING:
+// Verifies application behaviour.
+
+// DEPLOYMENT:
+// Publishes the application.
+
+// CI/CD:
+// Automates testing and deployment.
+
+// CORE WEB VITALS:
+// Measures loading, responsiveness and stability.
+
+// ACCESSIBILITY:
+// Makes applications usable by everyone.
+
+// MULTI-TENANCY:
+// Supports multiple organizations in one application.
+
+// FEATURE FLAGS:
+// Controls feature availability.
+
+// API VERSIONING:
+// Maintains API compatibility.
