@@ -918,3 +918,816 @@
 // IMPORTANT:
 // DAL functions must verify access based on trusted server-side session information.
 // Do not trust user IDs or roles from the browser.
+
+// 9. DATA TRANSFER OBJECT - DTO
+
+// DTO = Data Transfer Object.
+
+// It controls what data is returned from the server to the frontend.
+
+// Example database user:
+
+// const user = {
+//
+//     id: 101,
+//
+//     name: "John",
+//
+//     email: "john@example.com",
+//
+//     passwordHash: "SECRET_HASH",
+//
+//     resetToken: "SECRET",
+//
+//     role: "user"
+//
+// };
+
+// We should not return sensitive fields.
+
+// Create a DTO:
+
+// function toUserDTO(user) {
+//
+//     return {
+//
+//         id: user.id,
+//
+//         name: user.name,
+//
+//         email: user.email,
+//
+//         role: user.role
+//
+//     };
+//
+// }
+
+// Now:
+// passwordHash is excluded.
+// resetToken is excluded.
+
+// WHY USE DTO?
+
+// 1. Prevent accidental data exposure.
+// 2. Control API responses.
+// 3. Keep frontend data predictable.
+// 4. Separate database structure from UI requirements.
+
+// DAL + DTO = Better data security and organization.
+
+// 10. SERVER ACTION SECURITY
+
+// Server Actions run on the server.
+
+// But they are not automatically secure.
+
+// Treat each Server Action as a public-facing server operation that requires validation.
+
+// Every sensitive Server Action should check:
+
+// 1. Authentication.
+// 2. Authorization.
+// 3. Input validation.
+// 4. Resource ownership.
+// 5. Business rules.
+// 6. Error handling.
+
+// Example:
+
+// "use server";
+
+// export async function deleteProduct(formData) {
+//
+//     const admin = await requireAdmin();
+//
+//     const productId = formData.get("productId");
+//
+//     if (!productId) {
+//
+//         return {
+//             error: "Product ID required"
+//         };
+//
+//     }
+//
+//     // Verify the product exists.
+//     // Verify admin permissions.
+//     // Perform deletion.
+//
+//     await db.product.delete({
+//
+//         where: { id: productId }
+//
+//     });
+//
+//     return {
+//         success: true
+//     };
+// }
+
+// IMPORTANT:
+
+// Do not trust:
+// - Hidden form fields.
+// - Client-side role values.
+// - User-submitted IDs.
+// - Client-side validation alone.
+
+// Verify everything important on the server.
+
+// 11. ROUTE HANDLER SECURITY
+
+// Route Handlers are HTTP API endpoints.
+
+// They need the same security checks as Express APIs.
+
+// Example:
+
+// app/api/products/route.js
+
+// import { NextResponse } from "next/server";
+
+// export async function POST(request) {
+//
+//     const user = await getCurrentUser();
+//
+//     if (!user) {
+//
+//         return NextResponse.json(
+//             { message: "Unauthorized" },
+//             { status: 401 }
+//         );
+//
+//     }
+//
+//     if (user.role !== "admin") {
+//
+//         return NextResponse.json(
+//             { message: "Forbidden" },
+//             { status: 403 }
+//         );
+//
+//     }
+//
+//     const body = await request.json();
+//
+//     // Validate input.
+//     // Save product.
+//     // Return safe response.
+//
+//     return NextResponse.json(
+//         { message: "Product created" },
+//         { status: 201 }
+//     );
+// }
+
+// IMPORTANT STATUS CODES:
+
+// 200 = Success.
+// 201 = Created.
+// 400 = Bad Request.
+// 401 = Unauthorized.
+// 403 = Forbidden.
+// 404 = Not Found.
+// 409 = Conflict.
+// 422 = Unprocessable Content.
+// 429 = Too Many Requests.
+// 500 = Internal Server Error.
+
+// 401:
+// User is not authenticated.
+
+// 403:
+// User is authenticated but does not have permission.
+
+// 12. SECURITY - IMPORTANT WEB SECURITY CONCEPTS
+
+// A. INPUT VALIDATION
+
+// Validate every user input on the server.
+
+// Libraries:
+
+// Zod.
+// Joi.
+// Yup.
+
+// Example using Zod:
+
+// import { z } from "zod";
+
+// const productSchema = z.object({
+//
+//     name: z.string().min(2).max(100),
+//
+//     price: z.number().positive(),
+//
+//     stock: z.number().int().min(0)
+//
+// });
+
+// const result = productSchema.safeParse(data);
+
+// if (!result.success) {
+//
+//     return {
+//         error: "Invalid product information"
+//     };
+//
+// }
+
+// B. XSS - CROSS-SITE SCRIPTING
+
+// XSS means injecting malicious JavaScript into a webpage viewed by another user.
+
+// Example dangerous code:
+
+// <script>alert("Hacked")</script>
+
+// React escapes ordinary text by default.
+
+// However:
+// Avoid unsafe use of dangerouslySetInnerHTML.
+
+// Sanitize untrusted HTML before rendering.
+
+// C. CSRF - CROSS-SITE REQUEST FORGERY
+
+// CSRF tricks a user's browser into sending
+// an unwanted authenticated request.
+
+// Protection methods:
+
+// SameSite cookies.
+// Origin validation.
+// CSRF tokens where required.
+// Proper HTTP methods.
+// Additional server-side checks.
+
+// IMPORTANT:
+
+// Server Actions have built-in Origin/Host checks.
+
+// Custom Route Handlers still need appropriate protection for cookie-authenticated state-changing requests.
+
+// D. SQL / NOSQL INJECTION
+
+// Injection happens when untrusted user input changes the meaning of a database query.
+
+// Avoid building queries using string concatenation.
+
+// Use safe query APIs.
+
+// Validate user input.
+
+// Never assume NoSQL databases are automatically protected from injection.
+
+// E. RATE LIMITING
+
+// Rate limiting restricts how many requests a user can make in a specified period.
+
+// Example:
+
+// Maximum 5 login attempts in 1 minute.
+
+// Useful for:
+
+// Login.
+// OTP verification.
+// Password recovery.
+// Contact forms.
+// Public APIs.
+
+// Common approaches:
+
+// In-memory rate limiter.
+// Redis-based rate limiter.
+// Managed rate-limiting services.
+
+// IMPORTANT:
+
+// In-memory rate limits may not work correctly across multiple server instances.
+
+// Use shared storage in distributed production systems.
+
+// F. CONTENT SECURITY POLICY - CSP
+
+// CSP restricts which resources the browser is allowed to load or execute.
+
+// It helps reduce risks from:
+
+// XSS.
+// Malicious scripts.
+// Unauthorized content loading.
+
+// Common directives:
+
+// default-src.
+// script-src.
+// style-src.
+// img-src.
+// font-src.
+// connect-src.
+// frame-ancestors.
+
+// CSP can use:
+// Nonces.
+// Hashes.
+// Explicit source allowlists.
+
+// Start with report-only mode while testing a policy before enforcing it.
+
+// G. SECURITY HEADERS
+
+// Important headers:
+
+// Content-Security-Policy.
+// Strict-Transport-Security.
+// X-Content-Type-Options.
+// Referrer-Policy.
+// Permissions-Policy.
+
+// H. CORS
+
+// CORS = Cross-Origin Resource Sharing.
+
+// It controls whether a browser allows frontend JavaScript from one origin to access another origin.
+
+// Example:
+
+// Frontend:
+// https://frontend.example.com
+
+// Backend:
+// https://api.example.com
+
+// Configure permitted origins and methods.
+
+// IMPORTANT:
+
+// CORS is not authentication.
+
+// CORS does not stop non-browser clients from calling your API.
+
+// I. FILE UPLOAD SECURITY
+
+// Validate:
+
+// File size.
+// MIME type.
+// Actual file content.
+// File extension.
+// User permissions.
+
+// Do not trust user-supplied filenames.
+
+// Use generated filenames.
+
+// Store files in controlled storage.
+
+// Consider direct uploads using signed URLs for large files.
+
+// J. WEBHOOK SECURITY
+
+// Webhooks are HTTP requests sent by external services.
+
+// Examples:
+
+// Payment gateway.
+// Email provider.
+// Booking system.
+// Shipping service.
+
+// Verify webhook signatures.
+
+// Check timestamps and replay protection.
+
+// Handle duplicate events safely.
+
+// Use idempotency where appropriate.
+
+// K. DEPENDENCY SECURITY
+
+// Keep packages updated.
+
+// Review vulnerabilities.
+
+// Remove unused dependencies.
+
+// Avoid installing unknown packages.
+
+// Commands:
+
+// npm audit
+// npm audit fix
+
+// Review changes before applying fixes.
+
+// IMPORTANT:
+
+// Security is not one feature.
+// It is a combination of authentication, authorization, validation, safe data handling,
+// monitoring and secure deployment.
+
+// 13. ENVIRONMENT VARIABLES
+
+// Environment variables store configuration outside application source code.
+
+// Common uses:
+
+// Database URL.
+// JWT secret.
+// SMTP password.
+// Payment gateway secret.
+// External API keys.
+
+// Example .env.local:
+
+// DATABASE_URL=mongodb://localhost:27017/myapp
+
+// JWT_SECRET=your-long-random-secret
+
+// SMTP_PASSWORD=your-secret-password
+
+// NEXT_PUBLIC_API_URL=https://example.com/api
+
+// SERVER-ONLY VARIABLES
+
+// Examples:
+
+// DATABASE_URL
+// JWT_SECRET
+// SMTP_PASSWORD
+// PAYMENT_SECRET_KEY
+
+// Access:
+
+// process.env.DATABASE_URL
+
+// These should remain on the server.
+
+// PUBLIC VARIABLES
+
+// Prefix:
+
+// NEXT_PUBLIC_
+
+// Example:
+
+// NEXT_PUBLIC_API_URL=https://example.com/api
+
+// Access:
+
+// process.env.NEXT_PUBLIC_API_URL
+
+// These values can be exposed in browser JavaScript.
+
+// Suitable for:
+
+// Public API URLs.
+// Public analytics IDs.
+// Public map keys where designed to be public.
+
+// NEVER USE:
+
+// NEXT_PUBLIC_DATABASE_PASSWORD
+// NEXT_PUBLIC_JWT_SECRET
+// NEXT_PUBLIC_PAYMENT_SECRET
+
+// Because these values become publicly accessible.
+
+// IMPORTANT:
+
+// NEXT_PUBLIC_ variables are generally inlined into client bundles at build time.
+
+// Changing them after building does not automatically change the existing client bundle.
+
+// ENVIRONMENT FILES
+
+// .env
+// .env.local
+// .env.development
+// .env.production
+// .env.test
+
+// Keep secret environment files out of Git.
+
+// Use .env.example with variable names but without actual secret values.
+
+// Validate required environment variables at startup using a validation library such as Zod.
+
+// SERVER-ONLY MODULE
+
+// lib/database.js
+
+// import "server-only";
+
+// import mongoose from "mongoose";
+
+// This prevents accidental imports into Client Components.
+
+// IMPORTANT:
+
+// Never expose secrets through:
+// - NEXT_PUBLIC_
+// - Client Component props.
+// - API responses.
+// - Browser console logs.
+// - Public GitHub repositories.
+
+// 14. IMAGE OPTIMIZATION - NEXT/IMAGE
+
+// Next.js provides the Image component.
+
+// Import:
+
+// import Image from "next/image";
+
+// It helps optimize images.
+
+// Benefits:
+
+// 1. Responsive image delivery.
+// 2. Automatic image optimization.
+// 3. Lazy loading by default in common cases.
+// 4. Reduced layout shifting.
+// 5. Modern image formats when supported.
+
+// BASIC IMAGE
+
+// import Image from "next/image";
+
+// export default function Product() {
+//
+//     return (
+//
+//         <Image
+//             src="/product.jpg"
+//             alt="Product Image"
+//             width={500}
+//             height={400}
+//         />
+//
+//     );
+//
+// }
+
+// width and height help Next.js determine the image's aspect ratio.
+
+// FILL PROPERTY
+
+// fill makes an image fill its parent container.
+
+// Example:
+
+// <div className="relative h-80 w-full">
+//
+//     <Image
+//         src="/banner.jpg"
+//         alt="Website Banner"
+//         fill
+//         className="object-cover"
+//         sizes="100vw"
+//     />
+//
+// </div>
+
+// Parent container should have positioning, usually position: relative.
+
+// REMOTE IMAGES
+
+// Example:
+
+// <Image
+//     src="https://images.example.com/product.jpg"
+//     alt="Product"
+//     width={500}
+//     height={400}
+// />
+
+// External image sources must be configured.
+
+// next.config.ts:
+
+// const nextConfig = {
+//
+//     images: {
+//
+//         remotePatterns: [
+//
+//             {
+//                 protocol: "https",
+//
+//                 hostname: "images.example.com",
+//
+//                 pathname: "/products/**"
+//
+//             }
+//
+//         ]
+//
+//     }
+//
+// };
+
+// export default nextConfig;
+
+// Only allow trusted external image sources.
+
+// SIZES PROPERTY
+
+// sizes tells the browser how much space an image is expected to occupy.
+
+// Example:
+
+// <Image
+//     src="/banner.jpg"
+//     alt="Banner"
+//     fill
+//     sizes="(max-width: 768px) 100vw, 50vw"
+// />
+
+// It helps the browser select an appropriate image size.
+
+// PRELOAD
+
+// preload can preload a critical image.
+
+// Example:
+
+// <Image
+//     src="/hero.jpg"
+//     alt="Homepage Hero"
+//     width={1200}
+//     height={600}
+//     preload
+// />
+
+// Use for a known important LCP image.
+
+// Do not preload every image.
+
+// In current Next.js versions:
+// preload is the preferred replacement for the old priority prop.
+
+// IMPORTANT:
+
+// Always use meaningful alt text.
+
+// Use sizes for responsive images.
+
+// Use width/height or fill correctly.
+
+// Avoid unnecessary unoptimized images.
+
+// 15. FONT OPTIMIZATION - NEXT/FONT
+
+// Next.js provides next/font.
+
+// It optimizes and self-hosts fonts.
+
+// Benefits:
+
+// 1. Reduces external font requests.
+// 2. Improves font loading.
+// 3. Reduces layout shifting.
+// 4. Supports Google Fonts.
+// 5. Supports local fonts.
+
+// GOOGLE FONTS
+
+// app/layout.js
+
+// import { Inter } from "next/font/google";
+
+// const inter = Inter({
+//
+//     subsets: ["latin"],
+//
+//     display: "swap"
+//
+// });
+
+// export default function RootLayout({ children }) {
+//
+//     return (
+//
+//         <html lang="en">
+//
+//             <body className={inter.className}>
+//                 {children}
+//             </body>
+//
+//         </html>
+//
+//     );
+//
+// }
+
+// LOCAL FONTS
+
+// import localFont from "next/font/local";
+
+// const myFont = localFont({
+//
+//     src: "./fonts/myfont.woff2",
+//
+//     display: "swap"
+//
+// });
+
+// export default function RootLayout({ children }) {
+//
+//     return (
+//
+//         <html lang="en">
+//
+//             <body className={myFont.className}>
+//                 {children}
+//             </body>
+//
+//         </html>
+//
+//     );
+//
+// }
+
+// Google fonts are downloaded during build and hosted with the application.
+
+// Local fonts are useful when you own or have permission to use font files.
+
+// 16. SCRIPT OPTIMIZATION - NEXT/SCRIPT
+
+// Next.js provides the Script component.
+
+// Import:
+
+// import Script from "next/script";
+
+// It manages third-party script loading.
+
+// Common uses:
+
+// Google Analytics.
+// Google Tag Manager.
+// Chat widgets.
+// Tracking scripts.
+// External integrations.
+
+// SCRIPT LOADING STRATEGIES
+
+// A. beforeInteractive
+
+// Loads critical scripts before normal hydration.
+
+// Example:
+
+// <Script
+//     src="https://example.com/script.js"
+//     strategy="beforeInteractive"
+// />
+
+// Place inside the root layout.
+
+// Use only when a script is genuinely critical.
+
+// B. afterInteractive
+
+// Loads after some page hydration has occurred.
+
+// Example:
+
+// <Script
+//     src="https://example.com/analytics.js"
+//     strategy="afterInteractive"
+// />
+
+// Suitable for analytics and tag managers.
+
+// This is the default strategy.
+
+// C. lazyOnload
+
+// Loads during browser idle time.
+
+// Example:
+
+// <Script
+//     src="https://example.com/chat.js"
+//     strategy="lazyOnload"
+// />
+
+// Suitable for non-critical chat widgets.
+
+// D. worker
+
+// A worker strategy exists as an experimental option in some Next.js configurations.
+
+// Do not depend on it for normal App Router projects.
+
+// IMPORTANT:
+
+// Avoid loading unnecessary third-party scripts.
+
+// They can affect performance and privacy.
