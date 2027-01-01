@@ -1731,3 +1731,676 @@
 // Avoid loading unnecessary third-party scripts.
 
 // They can affect performance and privacy.
+
+// 17. DYNAMIC IMPORTS AND LAZY LOADING
+
+// Lazy loading means loading components or libraries only when they are required.
+
+// Benefits:
+
+// 1. Smaller initial JavaScript bundle.
+// 2. Faster page loading.
+// 3. Less unnecessary JavaScript.
+// 4. Better performance.
+
+// Next.js provides:
+
+// next/dynamic
+
+// A. DYNAMIC COMPONENT IMPORT
+
+// "use client";
+
+// import dynamic from "next/dynamic";
+
+// const Chart = dynamic(
+//
+//     () => import("./Chart"),
+//
+//     {
+//         loading: () => <p>Loading chart...</p>
+//     }
+//
+// );
+
+// export default function Dashboard() {
+//
+//     return (
+//         <div>
+//             <h1>Dashboard</h1>
+//             <Chart />
+//         </div>
+//     );
+// }
+
+// Chart can be loaded in a separate chunk.
+
+// B. CONDITIONAL LAZY LOADING
+
+// "use client";
+
+// import { useState } from "react";
+
+// import dynamic from "next/dynamic";
+
+// const Editor = dynamic(
+//     () => import("./Editor"),
+//     {
+//         loading: () => <p>Loading editor...</p>
+//     }
+// );
+
+// export default function Page() {
+//
+//     const [showEditor, setShowEditor] = useState(false);
+//
+//     return (
+//         <div>
+//             <button onClick={() => setShowEditor(true)}>
+//                 Open Editor
+//             </button>
+//
+//             {showEditor && <Editor />}
+//         </div>
+//     );
+// }
+
+// C. BROWSER-ONLY COMPONENTS
+
+// Some libraries require browser APIs.
+
+// Examples:
+
+// Maps.
+// Canvas.
+// Certain chart libraries.
+// Browser-based editors.
+
+// They may use:
+// window.
+// document.
+// localStorage.
+
+// Example:
+
+// "use client";
+
+// import dynamic from "next/dynamic";
+
+// const Map = dynamic(
+//
+//     () => import("./Map"),
+//
+//     {
+//         ssr: false,
+//         loading: () => <p>Loading map...</p>
+//     }
+//
+// );
+
+// export default function MapPage() {
+//
+//     return <Map />;
+//
+// }
+
+// IMPORTANT:
+
+// ssr: false disables server rendering for that component.
+
+// Use ssr: false from a Client Component, not directly from a Server Component.
+
+// D. DYNAMIC LIBRARY IMPORT
+
+// Example:
+
+// async function loadLibrary() {
+//
+//     const Fuse = (await import("fuse.js")).default;
+//
+//     const fuse = new Fuse(products);
+//
+//     return fuse;
+//
+// }
+
+// The library is loaded when needed.
+
+// Useful for large libraries that are not required during initial page loading.
+
+// 18. REACT COMPILER
+
+// React Compiler automatically optimizes many React rendering patterns.
+
+// Traditionally, developers used:
+
+// useMemo()
+// useCallback()
+// React.memo()
+
+// to reduce unnecessary calculations and component renders.
+
+// React Compiler can perform many optimizations automatically.
+
+// INSTALLATION
+// npm install -D babel-plugin-react-compiler
+
+// CONFIGURATION
+
+// next.config.ts
+
+// const nextConfig = {
+//
+//     reactCompiler: true
+//
+// };
+
+// export default nextConfig;
+
+// React Compiler support is stable in Next.js 16.
+
+// EXAMPLE
+
+// import { useState } from "react";
+
+// export default function Counter() {
+//
+//     const [count, setCount] = useState(0);
+//
+//     const doubled = count * 2;
+//
+//     return (
+//
+//         <div>
+//
+//             <p>Count: {count}</p>
+//
+//             <p>Doubled: {doubled}</p>
+//
+//             <button onClick={() => setCount(count + 1)}>
+//                 Increase
+//             </button>
+//
+//         </div>
+//
+//     );
+// }
+
+// Compiler can optimize many component calculations and rendering patterns.
+
+// IMPORTANT:
+
+// Still understand:
+// - React rendering.
+// - State management.
+// - Props.
+// - Effects.
+// - Dependencies.
+// - Reconciliation.
+
+// React Compiler does not fix incorrect application logic.
+
+// 19. BUNDLE ANALYZER
+
+// Bundle Analyzer helps identify what makes the application large.
+
+// A bundle contains:
+// JavaScript.
+// CSS.
+// Dependencies.
+// Libraries.
+// Application code.
+
+// Large bundles can cause:
+// Slow loading.
+// More JavaScript execution.
+// Poor performance.
+
+// It helps identify:
+
+// 1. Large dependencies.
+// 2. Duplicate packages.
+// 3. Unnecessary imports.
+// 4. Heavy client libraries.
+// 5. Opportunities for lazy loading.
+
+// NEXT.JS 16.1+ TURBOPACK ANALYZER
+
+// Run:
+
+// npx next analyze
+
+// This opens an interactive bundle analysis interface.
+
+// You can inspect:
+
+// Route-specific bundles.
+// Client modules.
+// Server modules.
+// JavaScript sizes.
+// CSS sizes.
+// Import chains.
+
+// To save an analysis:
+
+// npx next analyze --output
+
+// Current Next.js releases use the next analyze command.
+
+// Earlier 16.x releases may use:
+
+// npx next experimental-analyze
+
+// WEBPACK ANALYZER
+
+// For Webpack-based builds,
+// @next/bundle-analyzer is another option.
+
+// Install:
+
+// npm install -D @next/bundle-analyzer
+
+// Configure according to your Next.js configuration format.
+
+// IMPORTANT:
+
+// Do not install an analyzer just to guess performance.
+
+// First measure the application.
+
+// Then optimize the largest problem areas.
+
+// 20. STATIC METADATA
+
+// Metadata describes a webpage to:
+
+// Search engines.
+// Social platforms.
+// Browsers.
+
+// Common metadata:
+
+// Title.
+// Description.
+// Keywords.
+// Open Graph.
+// Icons.
+// Canonical URL.
+// Robots instructions.
+
+// Next.js provides the Metadata API.
+
+// STATIC METADATA
+
+// app/about/page.js
+
+// export const metadata = {
+//
+//     title: "About Us",
+//
+//     description: "Learn more about our company."
+//
+// };
+
+// export default function AboutPage() {
+//
+//     return <h1>About Us</h1>;
+//
+// }
+
+// Next.js generates the relevant HTML metadata.
+
+// ROOT METADATA
+
+// app/layout.js
+
+// export const metadata = {
+//
+//     title: {
+//
+//         default: "My Website",
+//
+//         template: "%s | My Website"
+//
+//     },
+//
+//     description: "Welcome to my website.",
+//
+//     metadataBase: new URL("https://example.com"),
+//
+//     openGraph: {
+//
+//         title: "My Website",
+//
+//         description: "Welcome to my website.",
+//
+//         siteName: "My Website",
+//
+//         type: "website"
+//
+//     },
+//
+//     robots: {
+//
+//         index: true,
+//
+//         follow: true
+//
+//     }
+//
+// };
+
+// default:
+// Default page title.
+
+// template:
+// Automatically appends a title suffix.
+
+// metadataBase:
+// Base URL for resolving relative metadata URLs.
+
+// openGraph:
+// Controls social sharing information.
+
+// robots:
+// Gives search engine indexing instructions.
+
+// IMPORTANT:
+
+// metadata and generateMetadata are supported in Server Components.
+
+// Do not export both from the same route segment.
+
+// 21. DYNAMIC METADATA - generateMetadata()
+
+// Sometimes pages need different metadata depending on the route or database information.
+
+// Example URLs:
+
+// /blog/react
+// /blog/nextjs
+// /blog/nodejs
+
+// Each page should have its own title.
+
+// Use generateMetadata().
+
+// app/blog/[slug]/page.js
+
+// export async function generateMetadata({ params }) {
+//
+//     const { slug } = await params;
+//
+//     const post = await getPost(slug);
+//
+//     if (!post) {
+//
+//         return {
+//             title: "Post Not Found"
+//         };
+//
+//     }
+//
+//     return {
+//
+//         title: post.title,
+//
+//         description: post.description,
+//
+//         openGraph: {
+//
+//             title: post.title,
+//
+//             description: post.description,
+//
+//             images: [post.image]
+//
+//         }
+//
+//     };
+//
+// }
+
+// export default async function BlogPage({ params }) {
+//
+//     const { slug } = await params;
+//
+//     const post = await getPost(slug);
+//
+//     return <h1>{post.title}</h1>;
+// }
+
+// EXPLANATION:
+
+// generateMetadata() runs on the server.
+
+// It can access:
+// Dynamic params.
+// External data.
+// Database results.
+// Parent metadata.
+
+// IMPORTANT:
+
+// Next.js 16 uses asynchronous params.
+
+// Also:
+// Avoid exposing private data through page metadata.
+
+// 22. OPEN GRAPH - DYNAMIC OG IMAGES
+
+// Open Graph controls how links appear when shared on social platforms.
+
+// Examples:
+
+// WhatsApp.
+// Facebook.
+// LinkedIn.
+// X.
+
+// Link preview may contain:
+
+// Title.
+// Description.
+// Image.
+
+// STATIC OG IMAGE:
+
+// app/opengraph-image.jpg
+
+// Next.js recognizes file-based metadata images.
+
+// DYNAMIC OG IMAGE
+
+// Next.js provides ImageResponse.
+
+// Import:
+
+// import { ImageResponse } from "next/og";
+
+// Example:
+
+// app/blog/[slug]/opengraph-image.js
+
+// import { ImageResponse } from "next/og";
+
+// export const alt = "Blog Preview";
+
+// export const size = {
+//
+//     width: 1200,
+//
+//     height: 630
+//
+// };
+
+// export const contentType = "image/png";
+
+// export default async function Image({ params }) {
+//
+//     const { slug } = await params;
+//
+//     const post = await getPost(slug);
+//
+//     return new ImageResponse(
+//
+//         (
+//
+//             <div
+//                 style={{
+//                     background: "#ffffff",
+//                     width: "100%",
+//                     height: "100%",
+//                     display: "flex",
+//                     alignItems: "center",
+//                     justifyContent: "center",
+//                     fontSize: 60
+//                 }}
+//             >
+//                 {post.title}
+//             </div>
+//
+//         ),
+//
+//         {
+//             width: 1200,
+//             height: 630
+//         }
+//
+//     );
+//
+// }
+
+// ImageResponse creates an image from JSX.
+
+// Useful for automatically generating:
+// Blog previews.
+// Product previews.
+// Article previews.
+// Social sharing images.
+
+// 23. SITEMAPS - sitemap.js
+
+// A sitemap helps search engines discover pages on your website.
+
+// Sitemap usually contains:
+
+// URLs.
+// Last modification dates.
+// Other optional metadata.
+
+// FILE:
+
+// app/sitemap.js
+
+// Example:
+
+// export default async function sitemap() {
+//
+//     const posts = await getPosts();
+//
+//     return [
+//
+//         {
+//
+//             url: "https://example.com",
+//
+//             lastModified: new Date()
+//
+//         },
+//
+//         {
+//
+//             url: "https://example.com/about",
+//
+//             lastModified: new Date()
+//
+//         },
+//
+//         ...posts.map(post => ({
+//
+//             url: `https://example.com/blog/${post.slug}`,
+//
+//             lastModified: post.updatedAt
+//
+//         }))
+//
+//     ];
+//
+// }
+
+// Generated URL:
+
+// https://example.com/sitemap.xml
+
+// Useful for:
+// Blogs.
+// E-commerce websites.
+// Documentation.
+// Large websites.
+
+// IMPORTANT:
+
+// A sitemap helps discovery.
+
+// It does not guarantee indexing.
+
+// 24. ROBOTS.TXT
+
+// robots.txt gives crawling instructions to search engine bots.
+
+// FILE:
+
+// app/robots.js
+
+// Example:
+
+// export default function robots() {
+//
+//     return {
+//
+//         rules: {
+//
+//             userAgent: "*",
+//
+//             allow: "/",
+//
+//             disallow: [
+//
+//                 "/admin/",
+//
+//                 "/private/"
+//
+//             ]
+//
+//         },
+//
+//         sitemap: "https://example.com/sitemap.xml"
+//
+//     };
+//
+// }
+
+// Generated URL:
+
+// https://example.com/robots.txt
+
+// userAgent:
+// Which crawler the rule applies to.
+
+// allow:
+// Paths that crawlers may access.
+
+// disallow:
+// Paths crawlers should avoid.
+
+// sitemap:
+// Sitemap location.
+
+// IMPORTANT:
+
+// robots.txt is NOT a security mechanism.
+
+// It does not prevent users from visiting private URLs.
+
+// Protect private pages with authentication and authorization.
