@@ -1,0 +1,920 @@
+// NEXT.JS ADVANCED - COMPLETE NOTES
+// Architecture, Routing, Authentication, Security, Optimization and SEO
+
+// 1. ROUTE GROUPS - (FOLDER)
+
+// Route Groups help organize routes without changing the URL.
+// Normally, folder names become URL segments.
+// But folders inside parentheses are ignored in the URL.
+
+// Example structure:
+
+// app/
+// |
+// |-- (website)/
+// |   |-- layout.js
+// |   |-- page.js
+// |   |-- about/
+// |       |-- page.js
+// |
+// |-- (dashboard)/
+//     |-- layout.js
+//     |-- dashboard/
+//         |-- page.js
+
+// Generated URLs:
+
+// app/(website)/page.js
+// URL: /
+
+// app/(website)/about/page.js
+// URL: /about
+
+// app/(dashboard)/dashboard/page.js
+// URL: /dashboard
+
+// (website) and (dashboard) do not appear in URLs.
+
+// WHY USE ROUTE GROUPS?
+
+// 1. Organize large applications.
+// 2. Separate website and admin sections.
+// 3. Create different layouts.
+// 4. Organize authentication pages.
+// 5. Improve code maintainability.
+
+// Example:
+
+// (auth)/
+//     login/
+//     register/
+//     forgot-password/
+
+// (admin)/
+//     dashboard/
+//     users/
+//     settings/
+
+// (website)/
+//     about/
+//     contact/
+//     products/
+
+// IMPORTANT:
+
+// Two route groups cannot create conflicting URLs.
+
+// Example:
+// (website)/about/page.js
+// (company)/about/page.js
+
+// Both create /about.
+
+// This causes a route conflict.
+
+// MULTIPLE ROOT LAYOUTS:
+
+// Different route groups can have different root layouts.
+
+// Every root layout must contain:
+// <html>
+// <body>
+
+// Moving between different root layouts causes a full page load.
+
+// 2. PRIVATE FOLDERS - _FOLDER
+
+// Private folders start with an underscore.
+
+// They are excluded from Next.js routing.
+
+// Example:
+
+// app/
+// |
+// |-- dashboard/
+//     |-- page.js
+//     |
+//     |-- _components/
+//     |   |-- Sidebar.js
+//     |   |-- Header.js
+//     |
+//     |-- _lib/
+//         |-- dashboardData.js
+
+// _components and _lib do not create public URLs.
+
+// Common uses:
+// - Internal components.
+// - Helper functions.
+// - Database utilities.
+// - Route-specific logic.
+// - Internal files.
+
+// DIFFERENCE:
+
+// (folder):
+// Organizes routes without changing URLs.
+
+// _folder:
+// Keeps internal files out of routing.
+
+// 3. PARALLEL ROUTES - @SLOT
+
+// Parallel Routes allow multiple route sections to render simultaneously inside the same layout.
+
+// Common uses:
+
+// 1. Dashboards.
+// 2. Analytics.
+// 3. Multiple feeds.
+// 4. Independent loading sections.
+// 5. Conditional sections.
+// 6. Complex admin interfaces.
+
+// Created using @folder.
+
+// Example structure:
+
+// app/
+// |
+// |-- dashboard/
+//     |
+//     |-- layout.js
+//     |-- page.js
+//     |
+//     |-- @analytics/
+//     |   |-- page.js
+//     |
+//     |-- @team/
+//         |-- page.js
+
+// app/dashboard/layout.js
+
+// export default function DashboardLayout({
+//     children,
+//     analytics,
+//     team
+// }) {
+//
+//     return (
+//         <div>
+//
+//             <h1>Dashboard</h1>
+//
+//             <main>{children}</main>
+//
+//             <section>{analytics}</section>
+//
+//             <section>{team}</section>
+//
+//         </div>
+//     );
+// }
+
+// EXPLANATION:
+
+// children:
+// Main dashboard content.
+
+// analytics:
+// Content from @analytics.
+
+// team:
+// Content from @team.
+
+// All sections can render together.
+
+// IMPORTANT:
+// @analytics and @team are slots.
+// They do not become URL segments.
+
+// DEFAULT.JS
+
+// Sometimes a slot does not have a matching page.
+
+// Use default.js to provide fallback content.
+
+// Example:
+
+// app/dashboard/@analytics/default.js
+
+// export default function Default() {
+//     return null;
+// }
+
+// default.js is especially important when a slot has no matching route during a full page load.
+
+// You can return: null
+// A fallback component notFound()
+
+// ADVANTAGES
+
+// Independent sections can have their own:
+// - Loading UI.
+// - Error boundaries.
+// - Navigation state.
+// - Route content.
+
+// Useful for large dashboards and social applications.
+
+// 4. INTERCEPTING ROUTES - (.) FOLDER
+
+// Intercepting Routes allow one route to appear inside another route's current layout.
+
+// Example:
+
+// You are browsing an image gallery.
+
+// You click an image.
+
+// Instead of leaving the gallery, the image opens inside a modal.
+
+// The URL changes.
+
+// But the gallery remains visible behind the modal.
+
+// If someone directly opens the same image URL, the complete image page appears.
+
+// This is called route interception.
+
+// INTERCEPTING SYMBOLS:
+
+// (.)folder:
+// Intercepts a route at the same URL segment level.
+
+// (..)folder:
+// Intercepts a route one URL segment above.
+
+// (..)(..)folder:
+// Intercepts a route two URL segments above.
+
+// (...)folder:
+// Intercepts a route from the application root.
+
+// IMPORTANT:
+
+// These symbols count URL segments, not simply physical folder depth.
+
+// EXAMPLE - IMAGE MODAL
+
+// Folder structure:
+
+// app/
+// |
+// |-- layout.js
+// |
+// |-- feed/
+// |   |-- page.js
+// |
+// |-- photo/
+// |   |-- [id]/
+// |       |-- page.js
+// |
+// |-- @modal/
+//     |-- default.js
+//     |
+//     |-- (.)photo/
+//         |-- [id]/
+//             |-- page.js
+
+// FULL IMAGE PAGE:
+
+// app/photo/[id]/page.js
+
+// export default async function PhotoPage({ params }) {
+//
+//     const { id } = await params;
+//
+//     return <h1>Full Image Page: {id}</h1>;
+// }
+
+// MODAL PAGE:
+
+// app/@modal/(.)photo/[id]/page.js
+
+// export default async function PhotoModal({ params }) {
+//
+//     const { id } = await params;
+//
+//     return (
+//         <div className="modal">
+//             <h2>Image Preview: {id}</h2>
+//         </div>
+//     );
+// }
+
+// DEFAULT MODAL:
+
+// app/@modal/default.js
+
+// export default function Default() {
+//     return null;
+// }
+
+// ROOT LAYOUT:
+
+// app/layout.js
+
+// export default function RootLayout({ children, modal }) {
+//
+//     return (
+//         <html lang="en">
+//             <body>
+//                 {children}
+//                 {modal}
+//             </body>
+//         </html>
+//     );
+// }
+
+// RESULT:
+
+// Client-side navigation:
+// Opens image inside the modal.
+
+// Direct URL navigation:
+// Opens the complete image page.
+
+// IMPORTANT:
+
+// Intercepting Routes are commonly combined with Parallel Routes.
+
+// 5. REQUEST INTERCEPTION - PROXY.JS
+
+// In Next.js 16:
+// Middleware has been renamed to Proxy.
+
+// Old file:
+// middleware.js
+
+// Current file:
+// proxy.js
+
+// Proxy executes before a request is completed.
+
+// It can:
+// 1. Redirect users.
+// 2. Rewrite URLs.
+// 3. Modify request headers.
+// 4. Modify response headers.
+// 5. Respond directly.
+// 6. Perform lightweight authentication checks.
+// 7. Handle locale-based routing.
+
+// FILE LOCATION:
+
+// proxy.js
+
+// Or:
+
+// src/proxy.js
+
+// Example:
+
+// import { NextResponse } from "next/server";
+
+// export function proxy(request) {
+//
+//     const pathname = request.nextUrl.pathname;
+//
+//     if (pathname === "/old-page") {
+//
+//         return NextResponse.redirect(
+//             new URL("/new-page", request.url)
+//         );
+//
+//     }
+//
+//     return NextResponse.next();
+// }
+
+// A. REDIRECT
+
+// Redirect sends the browser to another URL.
+
+// Example:
+
+// /old-page -> /new-page
+
+// return NextResponse.redirect(
+//     new URL("/new-page", request.url)
+// );
+
+// Browser URL changes.
+
+// B. REWRITE
+
+// Rewrite displays another route without changing the URL visible in the browser.
+
+// Browser URL:
+// /offers
+
+// Actual destination:
+// /campaign
+
+// return NextResponse.rewrite(
+//     new URL("/campaign", request.url)
+// );
+
+// Browser still displays:
+// /offers
+
+// C. MODIFY REQUEST HEADERS
+
+// Example:
+
+// const requestHeaders = new Headers(request.headers);
+
+// requestHeaders.set(
+//     "x-current-path",
+//     request.nextUrl.pathname
+// );
+
+// return NextResponse.next({
+//
+//     request: {
+//         headers: requestHeaders
+//     }
+//
+// });
+
+// This forwards modified request headers to downstream application code.
+
+// D. MODIFY RESPONSE HEADERS
+
+// Example:
+
+// const response = NextResponse.next();
+
+// response.headers.set(
+//     "x-custom-header",
+//     "Next.js Application"
+// );
+
+// return response;
+// These headers are sent in the outgoing response.
+
+// E. MATCHER
+
+// matcher determines which routes Proxy handles.
+
+// export const config = {
+//
+//     matcher: [
+//         "/dashboard/:path*",
+//         "/admin/:path*"
+//     ]
+//
+// };
+
+// Proxy handles:
+// /dashboard
+// /dashboard/settings
+// /admin
+// /admin/users
+
+// IMPORTANT:
+
+// Do not unnecessarily run Proxy for every static asset.
+
+// IMPORTANT NEXT.JS 16 RULES:
+
+// 1. Use proxy.js or proxy.ts.
+// 2. Only one main Proxy file is supported.
+// 3. Move reusable logic into separate imported modules.
+// 4. Proxy uses the Node.js runtime.
+// 5. Do not perform slow database operations inside Proxy.
+// 6. Do not treat Proxy as your only authorization layer.
+// 7. For simple redirects, next.config.ts can be sufficient.
+
+// Proxy is useful for early routing decisions, not complete security enforcement.
+
+// 6. AUTHENTICATION
+
+// Authentication means verifying WHO the user is.
+
+// Examples:
+
+// Login.
+// Registration.
+// Password verification.
+// OTP verification.
+// Google login.
+// GitHub login.
+
+// Example:
+
+// User enters:
+// Email: john@example.com
+// Password: ********
+
+// Server verifies the credentials.
+
+// If valid:
+// User becomes authenticated.
+
+// AUTHENTICATION vs AUTHORIZATION:
+
+// Authentication:
+// Who are you?
+
+// Authorization:
+// What are you allowed to do?
+
+// AUTHENTICATION FLOW
+
+// 1. User enters email and password.
+
+// 2. Server receives credentials.
+
+// 3. Server validates input.
+
+// 4. Server finds the user in the database.
+
+// 5. Server verifies the password hash.
+
+// 6. Server creates a session.
+
+// 7. Server sends a secure session cookie.
+
+// 8. Browser stores the cookie.
+
+// 9. Future requests automatically send the cookie when its domain, path and security rules match.
+
+// 10. Server verifies the session.
+
+// 11. User gets authenticated access.
+
+// PASSWORD HASHING
+
+// Never store passwords as plain text.
+
+// Use a password hashing library.
+
+// Common options:
+// Argon2id.
+// bcrypt.
+
+// Registration:
+
+// const hashedPassword = await bcrypt.hash(password, 12);
+
+// Store hashedPassword in the database.
+
+// Login:
+
+// const isValid = await bcrypt.compare(
+//     enteredPassword,
+//     storedPasswordHash
+// );
+
+// if (!isValid) {
+//     throw new Error("Invalid credentials");
+// }
+
+// HASHING vs ENCRYPTION:
+
+// Hashing:
+// One-way transformation.
+
+// Encryption:
+// Reversible transformation using a key.
+
+// Never save the original password.
+
+// Do not create your own password hashing algorithm.
+
+// SESSION MANAGEMENT
+
+// A session maintains authenticated state across multiple requests.
+
+// TWO COMMON APPROACHES:
+
+// 1. Database Sessions.
+// 2. Stateless Signed or Encrypted Sessions.
+
+// DATABASE SESSION:
+
+// Browser stores a session identifier.
+
+// Server checks the session in the database.
+
+// Advantages:
+// - Sessions can be revoked.
+// - Logout can invalidate a session.
+// - Multiple-device session management is easier.
+
+// STATELESS SESSION:
+
+// Stores signed or encrypted session information in a cookie.
+
+// Advantages:
+// - Can reduce database lookups.
+// - Useful in distributed applications.
+
+// IMPORTANT:
+
+// Stateless does not mean the session can never be revoked.
+
+// Revocation may require expiration, token rotation, a denylist or another server-side mechanism.
+
+// SECURE SESSION COOKIE
+
+// Common cookie options:
+
+// httpOnly: true
+
+// Prevents browser JavaScript from reading the cookie.
+
+// secure: true
+
+// Sends cookie over HTTPS connections.
+
+// sameSite: "lax"
+
+// Helps reduce certain cross-site request risks.
+
+// path: "/"
+
+// Makes cookie available across the application.
+
+// maxAge:
+
+// Controls cookie lifetime.
+
+// Example:
+
+// import { cookies } from "next/headers";
+
+// export async function createSessionCookie(token) {
+//
+//     const cookieStore = await cookies();
+//
+//     cookieStore.set("session", token, {
+//
+//         httpOnly: true,
+//
+//         secure: process.env.NODE_ENV === "production",
+//
+//         sameSite: "lax",
+//
+//         path: "/",
+//
+//         maxAge: 60 * 60 * 24 * 7
+//
+//     });
+// }
+
+// IMPORTANT:
+
+// Use an appropriately generated session token.
+
+// For database sessions:
+// Prefer a random opaque session token.
+
+// Store a hash of the session token in the database when implementing your own session system.
+
+// LOGOUT
+
+// Logout means invalidating the user's session.
+
+// Example:
+
+// import { cookies } from "next/headers";
+
+// export async function logout() {
+//
+//     const cookieStore = await cookies();
+//
+//     cookieStore.delete("session");
+//
+//     // Also invalidate the database session
+//     // if using database-based sessions.
+// }
+
+// AUTHENTICATION LIBRARIES
+
+// Common authentication solutions:
+
+// Auth.js.
+// Better Auth.
+// Clerk.
+
+// They can help with:
+
+// Login.
+// Registration.
+// OAuth.
+// Session management.
+// Account management.
+// Password recovery.
+
+// For production:
+// Prefer a maintained authentication solution unless you have a specific reason to build authentication yourself.
+
+// 7. AUTHORIZATION AND RBAC
+
+// Authorization checks WHAT a user can access.
+
+// RBAC = Role-Based Access Control.
+
+// Roles determine permissions.
+
+// EXAMPLE:
+
+// ADMIN:
+// Can manage the entire application.
+
+// MANAGER:
+// Can manage products and orders.
+
+// STAFF:
+// Can manage assigned tasks.
+
+// USER:
+// Can browse and purchase products.
+
+// ROLE EXAMPLE
+
+// Example user object:
+
+// const user = {
+//
+//     id: "101",
+//
+//     name: "John",
+//
+//     email: "john@example.com",
+//
+//     role: "admin"
+//
+// };
+
+// ROLE CHECKING
+
+// function hasRole(user, allowedRoles) {
+//
+//     return allowedRoles.includes(user.role);
+//
+// }
+
+// const allowedRoles = ["admin", "manager"];
+
+// const result = hasRole(user, allowedRoles);
+
+// result = true;
+
+// PERMISSION-BASED ACCESS
+
+// Large applications should consider checking individual permissions instead of only roles.
+
+// Example:
+
+// admin:
+// - create_product
+// - update_product
+// - delete_product
+// - manage_users
+
+// manager:
+// - create_product
+// - update_product
+// - manage_orders
+
+// user:
+// - view_product
+// - create_order
+
+// This provides more flexibility.
+
+// ROLE CHECK IN SERVER COMPONENT
+
+// import { redirect } from "next/navigation";
+
+// import { requireUser } from "@/lib/dal";
+
+// export default async function AdminPage() {
+//
+//     const user = await requireUser();
+//
+//     if (user.role !== "admin") {
+//
+//         redirect("/unauthorized");
+//
+//     }
+//
+//     return <h1>Admin Dashboard</h1>;
+// }
+
+// IMPORTANT:
+// Hiding the admin button in the frontend is not security.
+// Always check authorization on the server.
+// Every sensitive operation must verify permissions.
+
+// 8. DATA ACCESS LAYER - DAL
+
+// DAL = Data Access Layer.
+
+// It centralizes access to application data.
+
+// It can handle:
+
+// 1. Database queries.
+// 2. Authentication.
+// 3. Authorization.
+// 4. Data filtering.
+// 5. Returning safe data.
+// 6. Resource ownership checks.
+
+// WHY USE DAL?
+
+// Without DAL:
+// Every page or action may repeat database logic and authorization checks.
+
+// With DAL:
+// Common security and data logic stays centralized.
+
+// Example architecture:
+
+// lib/
+// |
+// |-- database.js
+// |-- session.js
+// |-- auth.js
+// |-- dal.js
+
+// SERVER-ONLY MODULE
+
+// import "server-only";
+
+// server-only prevents accidental imports of sensitive modules into Client Components.
+
+// Example:
+
+// lib/session.js
+
+// import "server-only";
+
+// import { cookies } from "next/headers";
+
+// export async function getSession() {
+//
+//     const cookieStore = await cookies();
+//
+//     const token = cookieStore.get("session")?.value;
+//
+//     if (!token) return null;
+//
+//     // Verify token or look up database session.
+//     const session = await verifySessionToken(token);
+//
+//     return session;
+// }
+
+// PROTECT DATA ACCESS
+
+// lib/dal.js
+
+// import "server-only";
+
+// export async function requireAdmin() {
+//
+//     const session = await getSession();
+//
+//     if (!session) {
+//
+//         throw new Error("Unauthenticated");
+//
+//     }
+//
+//     const user = await db.user.findUnique({
+//
+//         where: { id: session.userId },
+//
+//         select: {
+//             id: true,
+//             role: true
+//         }
+//
+//     });
+//
+//     if (!user || user.role !== "admin") {
+//
+//         throw new Error("Forbidden");
+//
+//     }
+//
+//     return user;
+// }
+
+// This function checks:
+// Authentication.
+// User existence.
+// Authorization.
+
+// Use appropriate redirects or error responses at the presentation/API boundary.
+
+// IMPORTANT:
+// DAL functions must verify access based on trusted server-side session information.
+// Do not trust user IDs or roles from the browser.
