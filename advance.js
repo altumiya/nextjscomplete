@@ -2404,3 +2404,528 @@
 // It does not prevent users from visiting private URLs.
 
 // Protect private pages with authentication and authorization.
+
+// 25. CANONICAL URL AND HREFLANG
+
+// A canonical URL tells search engines which URL is the preferred version of a page.
+
+// Useful when multiple URLs display similar content.
+
+// Example:
+
+// https://example.com/products/mobile
+// https://example.com/products/mobile?sort=price
+
+// You may want one preferred canonical URL.
+
+// Example:
+
+// export const metadata = {
+//
+//     alternates: {
+//
+//         canonical: "/products/mobile"
+//
+//     }
+//
+// };
+
+// HREFLANG:
+
+// hreflang indicates alternative language versions of a page.
+
+// Example:
+
+// export const metadata = {
+//
+//     alternates: {
+//
+//         languages: {
+//
+//             "en-IN": "/en/products",
+//
+//             "hi-IN": "/hi/products",
+//
+//             "fr-FR": "/fr/products"
+//
+//         }
+//
+//     }
+//
+// };
+
+// Useful for international SEO.
+
+// 26. STRUCTURED DATA - JSON-LD
+
+// Structured data provides search engines with extra information about webpage content.
+
+// Common schemas:
+
+// Product.
+// Organization.
+// Article.
+// BreadcrumbList.
+// LocalBusiness.
+// Event.
+
+// Example Product JSON-LD:
+
+// const productSchema = {
+//
+//     "@context": "https://schema.org",
+//
+//     "@type": "Product",
+//
+//     name: "Safari Package",
+//
+//     description: "A wildlife safari experience.",
+//
+//     offers: {
+//
+//         "@type": "Offer",
+//
+//         price: "5000",
+//
+//         priceCurrency: "INR"
+//
+//     }
+//
+// };
+
+// It can be added as JSON-LD in a page.
+
+// IMPORTANT:
+
+// Validate structured data before deployment.
+
+// Do not insert untrusted content directly into a script tag.
+
+// Properly serialize and safely handle special characters.
+
+// 27. INTERNATIONALIZATION - i18n
+
+// i18n = Internationalization.
+
+// It means making applications support multiple languages and regional formats.
+
+// Example:
+
+// English:
+// Welcome.
+
+// Hindi:
+// स्वागत है।
+
+// French:
+// Bienvenue.
+
+// Common requirements:
+
+// 1. Multiple languages.
+// 2. Localized URLs.
+// 3. Currency formatting.
+// 4. Date formatting.
+// 5. Translated content.
+// 6. Regional preferences.
+
+// LOCALIZED ROUTING
+
+// Example structure:
+
+// app/
+// |
+// |-- [locale]/
+//     |-- layout.js
+//     |-- page.js
+//     |
+//     |-- about/
+//         |-- page.js
+
+// URLs:
+
+// /en
+// /hi
+// /fr
+
+// /en/about
+// /hi/about
+// /fr/about
+
+// [locale] represents the selected language.
+
+// LOCALE CONFIGURATION
+
+// lib/i18n.js
+
+// export const locales = ["en", "hi", "fr"];
+
+// export const defaultLocale = "en";
+
+// VALIDATE LOCALE
+
+// app/[locale]/layout.js
+
+// import { notFound } from "next/navigation";
+
+// import { locales } from "@/lib/i18n";
+
+// export default async function LocaleLayout({
+//     children,
+//     params
+// }) {
+//
+//     const { locale } = await params;
+//
+//     if (!locales.includes(locale)) {
+//
+//         notFound();
+//
+//     }
+//
+//     return (
+//
+//         <html lang={locale}>
+//
+//             <body>{children}</body>
+//
+//         </html>
+//
+//     );
+//
+// }
+
+// TRANSLATION FILES
+
+// messages/
+// |
+// |-- en.json
+// |-- hi.json
+// |-- fr.json
+
+// en.json:
+
+// {
+//     "welcome": "Welcome",
+//     "about": "About Us"
+// }
+
+// hi.json:
+
+// {
+//     "welcome": "स्वागत है",
+//     "about": "हमारे बारे में"
+// }
+
+// Load the correct translation file
+// based on the selected locale.
+
+// LOCALE REDIRECTION THROUGH PROXY
+
+// Proxy can help redirect users to a language-specific route.
+
+// Example:
+
+// proxy.js
+
+// import { NextResponse } from "next/server";
+
+// const locales = ["en", "hi"];
+
+// const defaultLocale = "en";
+
+// export function proxy(request) {
+//
+//     const pathname = request.nextUrl.pathname;
+//
+//     const hasLocale = locales.some(locale =>
+//
+//         pathname === `/${locale}` ||
+//
+//         pathname.startsWith(`/${locale}/`)
+//
+//     );
+//
+//     if (hasLocale) {
+//
+//         return NextResponse.next();
+//
+//     }
+//
+//     const language =
+//         request.headers.get("accept-language") || "";
+//
+//     const selectedLocale =
+//         language.toLowerCase().includes("hi")
+//             ? "hi"
+//             : defaultLocale;
+//
+//     const url = request.nextUrl.clone();
+//
+//     url.pathname = `/${selectedLocale}${pathname}`;
+//
+//     return NextResponse.redirect(url);
+// }
+
+// This is a simplified example.
+
+// A production implementation should consider:
+// - Language negotiation.
+// - User preferences.
+// - Existing locale cookies.
+// - Supported languages.
+// - Redirect loops.
+
+// NEXT-INTL
+
+// next-intl is a popular internationalization library.
+
+// Install:
+
+// npm install next-intl
+
+// It provides:
+
+// Translation management.
+// Localized routing.
+// Date formatting.
+// Number formatting.
+// Currency formatting.
+// Language switching.
+
+// Useful for multilingual applications.
+
+// 28. GENERATESTATICPARAMS
+
+// generateStaticParams() defines dynamic route values that Next.js can prerender.
+
+// Example:
+
+// app/blog/[slug]/page.js
+
+// export async function generateStaticParams() {
+//
+//     const posts = await getPosts();
+//
+//     return posts.map(post => ({
+//
+//         slug: post.slug
+//
+//     }));
+//
+// }
+
+// export default async function BlogPage({ params }) {
+//
+//     const { slug } = await params;
+//
+//     const post = await getPost(slug);
+//
+//     return <h1>{post.title}</h1>;
+//
+// }
+
+// Next.js can prerender known blog routes.
+
+// Example:
+
+// /blog/react
+// /blog/nextjs
+// /blog/nodejs
+
+// Useful for:
+// Blog pages.
+// Product pages.
+// Documentation.
+// Marketing pages.
+
+// IMPORTANT:
+
+// generateStaticParams() is a build-time route generation mechanism.
+
+// It does not automatically mean that every future dynamic route is generated.
+
+// Use the correct dynamicParams and caching behaviour for the application.
+
+// 29. DATA ARCHITECTURE - SERVICE LAYER
+
+// A Service Layer contains business logic.
+
+// Example:
+
+// Controller/UI:
+// Receives user interaction.
+
+// Service:
+// Handles business rules.
+
+// DAL:
+// Handles secure data access.
+
+// Database:
+// Stores information.
+
+// Example architecture:
+
+// app/
+//     products/
+//         page.js
+
+// services/
+//     productService.js
+
+// lib/
+//     dal.js
+//     database.js
+
+// SERVICE EXAMPLE
+
+// services/productService.js
+
+// import "server-only";
+
+// export async function createProduct(data) {
+//
+//     // Business rules:
+//
+//     if (data.price <= 0) {
+//
+//         throw new Error("Price must be positive");
+//
+//     }
+//
+//     // Save through the data access layer.
+//
+//     return await createProductInDatabase(data);
+// }
+
+// WHY USE A SERVICE LAYER?
+
+// 1. Reusable business logic.
+// 2. Easier testing.
+// 3. Cleaner components.
+// 4. Better maintainability.
+// 5. Separation of responsibilities.
+
+// IMPORTANT:
+
+// A Service Layer and DAL have different purposes.
+
+// Service:
+// Business operations.
+
+// DAL:
+// Secure database access.
+
+// 30. DATABASE CONNECTION POOLING
+
+// Connection pooling means reusing database connections instead of creating a new connection for every request.
+
+// Why is it important?
+
+// Applications may receive many concurrent requests.
+
+// Creating unlimited connections can overload the database.
+
+// Connection pooling helps control this.
+
+// Common concepts:
+
+// Maximum pool size.
+// Minimum pool size.
+// Idle timeout.
+// Connection reuse.
+// Connection timeout.
+
+// MongoDB example:
+
+// Mongoose can cache a connection promise or reuse a connection in a long-running server process.
+
+// IMPORTANT:
+
+// Serverless environments may create multiple application instances.
+
+// Use a suitable database connection strategy and provider connection limits.
+
+// Do not create uncontrolled database connections on every component render.
+
+
+// 31. BACKGROUND JOBS
+
+// Background jobs handle work that should not block the main user request.
+
+// Examples:
+
+// Sending emails.
+// Generating reports.
+// Processing files.
+// Sending booking reminders.
+// Synchronizing external APIs.
+// Large data exports.
+
+// Example problem:
+
+// User books a safari.
+
+// Application must:
+// 1. Save the booking.
+// 2. Send confirmation email.
+// 3. Generate a PDF.
+// 4. Notify the admin.
+
+// Sending everything synchronously may make the request slow.
+
+// Background processing can move lengthy work into a separate worker system.
+
+// Common approaches:
+
+// Job queues.
+// Redis-based queues.
+// Managed background job platforms.
+// Cloud task queues.
+
+// IMPORTANT:
+
+// Next.js after() can schedule work after a response or Server Action completes.
+
+// But after() is not a durable job queue.
+
+// For important jobs that must survive server restarts, use a reliable background job system.
+
+// 32. AFTER() API
+
+// Next.js provides after() for work that runs after the response has finished.
+
+// Import:
+
+// import { after } from "next/server";
+
+// Example:
+
+// import { after } from "next/server";
+
+// export async function GET() {
+//
+//     after(async () => {
+//
+//         // Log information.
+//         // Record analytics.
+//         // Perform suitable non-critical work.
+//
+//     });
+//
+//     return Response.json({
+//         message: "Success"
+//     });
+// }
+
+// Useful for:
+// Logging.
+// Analytics.
+// Non-critical tasks.
+
+// IMPORTANT:
+
+// Do not use after() as a replacement for durable background processing.
+
+// Its execution depends on the hosting runtime and configured execution limits.
