@@ -2297,3 +2297,430 @@
 // Avoid deploying application code that expects new database fields before the migration has completed.
 
 // Use backward-compatible changes where possible.
+
+// 25. BACKUPS AND DISASTER RECOVERY
+
+// Backup means keeping a recoverable copy of important application data.
+
+// Common backup targets:
+
+// Database.
+// Uploaded files.
+// Important application configuration.
+// Critical business records.
+
+// WHY BACKUPS?
+
+// Database corruption.
+// Accidental deletion.
+// Security incidents.
+// Hosting failure.
+// Human error.
+
+// IMPORTANT BACKUP CONCEPTS:
+
+// RPO:
+// Recovery Point Objective.
+
+// How much data loss is acceptable,
+// measured in time.
+
+// RTO:
+// Recovery Time Objective.
+
+// How long the application can remain unavailable.
+
+// Example:
+
+// RPO = 1 hour.
+
+// RTO = 2 hours.
+
+// This means the recovery plan aims to:
+// Lose no more than one hour of data.
+// Restore service within two hours.
+
+// Regularly test backup restoration.
+
+// A backup that has never been tested may not be recoverable.
+
+
+// 26. DEPLOYMENT ROLLBACK
+
+// Rollback means returning to a previously working application version.
+
+// Example:
+
+// Version 1:
+// Working application.
+
+// Version 2:
+// New deployment.
+
+// Version 2 introduces a login problem.
+
+// Rollback:
+// Return to Version 1.
+
+// WHY IMPORTANT?
+
+// 1. Reduces downtime.
+// 2. Restores application stability.
+// 3. Reduces impact of failed releases.
+
+// Rollback may involve:
+
+// Previous deployment.
+// Previous container image.
+// Previous build artifact.
+// Compatible configuration.
+// Database migration strategy.
+
+// IMPORTANT:
+
+// Database changes can make rollback difficult.
+
+// Use backward-compatible migrations and test rollback procedures.
+
+// Never blindly roll back database changes without checking their effects.
+
+
+// 27. HEALTH CHECKS
+
+// A health check verifies whether an application or service is operational.
+
+// Two common health checks:
+
+// 1. Liveness.
+// 2. Readiness.
+
+// LIVENESS:
+
+// Checks whether the application process is alive and functioning.
+
+// READINESS:
+
+// Checks whether the application can accept traffic.
+
+// Example:
+
+// app/api/health/route.js
+
+// export async function GET() {
+//
+//     return Response.json({
+//
+//         status: "ok",
+//
+//         timestamp: new Date().toISOString()
+//
+//     });
+//
+// }
+
+// URL:
+
+// /api/health
+
+// IMPORTANT:
+
+// A basic health endpoint only confirms that the route can respond.
+
+// A deeper readiness check may verify:
+// Database connectivity.
+// Required services.
+// Critical dependencies.
+
+// Avoid exposing sensitive internal information.
+
+// 28. CORE WEB VITALS
+
+// Core Web Vitals measure real-world website user experience.
+
+// Three main metrics:
+
+// A. LCP - LARGEST CONTENTFUL PAINT
+
+// Measures how quickly the main page content becomes visible.
+
+// Good target:
+// 2.5 seconds or less.
+
+// Improve using:
+
+// Image optimization.
+// Faster server responses.
+// Preloading important images.
+// CDN delivery.
+// Efficient data fetching.
+
+// B. INP - INTERACTION TO NEXT PAINT
+
+// Measures how responsive a page is to user interactions.
+
+// Good target:
+// 200 milliseconds or less.
+
+// Improve using:
+
+// Less JavaScript.
+// Faster event handlers.
+// Avoiding long main-thread tasks.
+// Smaller bundles.
+// Efficient rendering.
+
+// C. CLS - CUMULATIVE LAYOUT SHIFT
+
+// Measures unexpected movement of page content.
+
+// Good target:
+// 0.1 or less.
+
+// Improve using:
+
+// Image dimensions.
+// Reserved image space.
+// Correct font loading.
+// Properly sized components.
+// Avoiding unexpected content insertion.
+
+// IMPORTANT:
+
+// Measure Core Web Vitals at the 75th percentile, separately for mobile and desktop.
+
+// OTHER USEFUL METRICS
+
+// TTFB:
+// Time to First Byte.
+
+// Measures how long it takes for the browser to receive the first response byte.
+
+// FCP:
+// First Contentful Paint.
+
+// Measures when the first content appears.
+
+// These help diagnose performance problems.
+
+
+// 29. MEASURE CORE WEB VITALS IN NEXT.JS
+
+// Next.js provides:
+
+// useReportWebVitals()
+
+// Import:
+
+// import { useReportWebVitals } from "next/web-vitals";
+
+// It collects performance metrics.
+
+// CREATE CLIENT COMPONENT
+
+// app/components/WebVitals.js
+
+// "use client";
+
+// import { useReportWebVitals } from "next/web-vitals";
+
+// const handleWebVitals = (metric) => {
+//
+//     console.log(metric.name, metric.value);
+//
+// };
+
+// export default function WebVitals() {
+//
+//     useReportWebVitals(handleWebVitals);
+//
+//     return null;
+//
+// }
+
+// ADD TO ROOT LAYOUT
+
+// app/layout.js
+
+// import WebVitals from "./components/WebVitals";
+
+// export default function RootLayout({ children }) {
+//
+//     return (
+//
+//         <html lang="en">
+//
+//             <body>
+//
+//                 <WebVitals />
+//
+//                 {children}
+//
+//             </body>
+//
+//         </html>
+//
+//     );
+//
+// }
+
+// IMPORTANT:
+
+// The callback should remain stable.
+
+// Avoid creating a new callback function on every render.
+
+// In production:
+// Send metrics to an analytics service instead of only using console.log.
+
+// Useful metrics:
+
+// LCP.
+// INP.
+// CLS.
+// FCP.
+// TTFB.
+
+
+// 30. LIGHTHOUSE AND PERFORMANCE AUDITING
+
+// Lighthouse audits webpage quality.
+
+// It checks:
+
+// Performance.
+// Accessibility.
+// Best Practices.
+// SEO.
+
+// Common usage:
+
+// Chrome DevTools.
+// Lighthouse CLI.
+// PageSpeed Insights.
+
+// LIGHTHOUSE CLI
+
+// Install:
+
+// npm install -g lighthouse
+
+// Run:
+
+// lighthouse https://example.com
+
+// Generate HTML report:
+
+// lighthouse https://example.com --output html
+
+// IMPORTANT:
+
+// Lab scores and actual user experience are not exactly the same.
+
+// Combine Lighthouse testing with real-user metrics.
+
+// FIELD DATA
+
+// Field data means information gathered from real visitors.
+
+// Useful sources:
+
+// Chrome UX Report.
+// PageSpeed Insights.
+// Google Search Console.
+// Real User Monitoring tools.
+
+// Real-user data helps identify device-specific and network-specific problems.
+
+
+// 31. ERROR MONITORING
+
+// Error monitoring helps detect problems in production applications.
+
+// Common issues:
+
+// JavaScript exceptions.
+// Server errors.
+// Failed requests.
+// Database problems.
+// Authentication failures.
+// Performance issues.
+
+// Common tools:
+
+// Sentry.
+// OpenTelemetry.
+// Datadog.
+// Other monitoring services.
+
+// CLIENT-SIDE ERROR MONITORING
+
+// Catches browser-side errors.
+
+// Examples:
+
+// Uncaught JavaScript errors.
+// Unhandled promise rejections.
+// Failed UI operations.
+
+// SERVER-SIDE ERROR MONITORING
+
+// Monitors:
+
+// Server Component failures.
+// Server Action failures.
+// Route Handler errors.
+// Database failures.
+// External service failures.
+
+// IMPORTANT:
+
+// Do not expose stack traces to normal users.
+
+// Avoid logging:
+// Passwords.
+// Tokens.
+// API keys.
+// Sensitive personal data.
+
+
+// 32. INSTRUMENTATION.JS
+
+// Instrumentation helps initialize monitoring and logging systems.
+
+// Create:
+
+// instrumentation.js
+
+// export async function register() {
+//
+//     // Initialize observability tools here.
+//
+// }
+
+// This register() function runs when a Next.js server instance starts.
+
+// It is useful for:
+
+// OpenTelemetry.
+// Error monitoring initialization.
+// Server instrumentation.
+// Logging configuration.
+
+// Example with OpenTelemetry:
+
+// import { registerOTel } from "@vercel/otel";
+
+// export function register() {
+//
+//     registerOTel("next-app");
+//
+// }
+
+// IMPORTANT:
+
+// instrumentation.js belongs in the project root.
+
+// If using src/:
+// Place it alongside the app folder inside src.
+
+// It does not belong inside app/.
