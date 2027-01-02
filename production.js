@@ -1816,3 +1816,484 @@
 // Do not automatically expose databases to the public internet.
 
 // Keep credentials in environment configuration.
+
+// 17. STATIC EXPORT
+
+// Static export generates static website files.
+
+// It can be hosted on:
+
+// Nginx.
+// Apache.
+// S3-compatible storage.
+// Static hosting services.
+
+// Configuration:
+
+// next.config.ts
+
+// const nextConfig = {
+//
+//     output: "export"
+//
+// };
+
+// export default nextConfig;
+
+// Build:
+
+// npm run build
+
+// Generated output:
+
+// out/
+
+// The out directory contains static files.
+
+// IMPORTANT:
+
+// Static export has limited Next.js feature support.
+
+// Features requiring a Next.js server are not available in the same way.
+
+// Examples of server-dependent functionality:
+
+// Server Actions.
+// Dynamic request-time rendering.
+// Server-dependent Route Handlers.
+// Request-specific cookies and headers.
+// Default server image optimization.
+
+// Use static export only when the application can operate without a Next.js runtime server.
+
+
+// 18. BUILD ADAPTERS API
+
+// Build Adapters allow hosting platforms and deployment systems to integrate with the Next.js build process.
+
+// An adapter can help a platform:
+
+// 1. Process build output.
+// 2. Modify deployment configuration.
+// 3. Integrate server entry points.
+// 4. Handle platform-specific routing.
+// 5. Prepare application output for deployment.
+
+// IMPORTANT:
+
+// This is mainly useful for hosting platforms, infrastructure developers and advanced integrations.
+
+// Most application developers do not need to create a custom adapter.
+
+// A. ADAPTER CONFIGURATION
+
+// next.config.js
+
+// const nextConfig = {
+//
+//     adapterPath: require.resolve("./my-adapter.js")
+//
+// };
+
+// module.exports = nextConfig;
+
+// The adapterPath points to the adapter module.
+
+// A deployment platform can also provide NEXT_ADAPTER_PATH for its integration.
+
+// B. ADAPTER CONCEPT
+
+// Normal build:
+
+// Next.js Source Code
+//       |
+//       v
+// Next.js Build
+//       |
+//       v
+// Build Output
+//       |
+//       v
+// Deployment
+
+// With an adapter:
+
+// Next.js Source Code
+//       |
+//       v
+// Next.js Build
+//       |
+//       v
+// Custom Adapter
+//       |
+//       v
+// Platform-Specific Output
+//       |
+//       v
+// Deployment
+
+// IMPORTANT VERSION NOTE:
+
+// The initial Build Adapters API arrived as an alpha in Next.js 16.
+
+// The adapterPath configuration became stable in Next.js 16.2.
+
+// Some detailed adapter interfaces may have their own stability status.
+
+// Check the documentation for the exact Next.js version before implementing a custom adapter.
+
+// 19. UPGRADING NEXT.JS WITH @NEXT/CODEMOD
+
+// Codemods automatically transform source code when framework APIs change.
+
+// They help with:
+// 1. Deprecated APIs.
+// 2. Renamed APIs.
+// 3. Breaking changes.
+// 4. Migration work.
+// 5. Framework upgrades.
+
+// A. UPGRADE NEXT.JS
+
+// Newer Next.js versions provide an upgrade command.
+
+// For example:
+
+// npx next upgrade
+
+// Check the exact version and CLI support before using this command.
+
+// B. USE @NEXT/CODEMOD
+
+// General syntax:
+
+// npx @next/codemod <transform> <path>
+
+// Example:
+
+// npx @next/codemod <transform-name> ./app
+
+// The transform name must be an available codemod from the official registry.
+
+// C. UPGRADE USING CODEMOD
+
+// Examples:
+
+// npx @next/codemod upgrade patch
+
+// npx @next/codemod upgrade minor
+
+// npx @next/codemod upgrade major
+
+// npx @next/codemod upgrade latest
+
+// Exact upgrade commands depend on the installed Next.js and codemod versions.
+
+// D. DRY RUN
+
+// --dry
+
+// Previews a transformation without editing files.
+
+// Example:
+
+// npx @next/codemod <transform-name> ./app --dry
+
+// E. PRINT
+
+// --print
+
+// Prints transformed output for comparison.
+
+// F. SAFE UPGRADE PROCESS
+
+// 1. Commit current changes to Git.
+
+// 2. Create a separate upgrade branch.
+
+// 3. Check the official upgrade guide.
+
+// 4. Update dependencies.
+
+// 5. Run relevant codemods.
+
+// 6. Review every automatic change.
+
+// 7. Fix remaining manual changes.
+
+// 8. Run linting.
+
+// 9. Run unit tests.
+
+// 10. Run E2E tests.
+
+// 11. Run production build.
+
+// 12. Test the upgraded application.
+
+// IMPORTANT:
+
+// Codemods do not guarantee a completely successful migration.
+
+// Always review transformed code.
+
+// Keep a rollback point using Git.
+
+
+// 20. CONTINUOUS INTEGRATION - CI
+
+// CI = Continuous Integration.
+
+// CI automatically checks code when developers push changes to a repository.
+
+// Example workflow:
+
+// Developer writes code.
+//      |
+//      v
+// Push to GitHub.
+//      |
+//      v
+// Install dependencies.
+//      |
+//      v
+// Run lint.
+//      |
+//      v
+// Run unit tests.
+//      |
+//      v
+// Run production build.
+//      |
+//      v
+// Report success or failure.
+
+// Common CI tools:
+
+// GitHub Actions.
+// GitLab CI.
+// Jenkins.
+// CircleCI.
+
+// Benefits:
+
+// 1. Detect errors early.
+// 2. Maintain code quality.
+// 3. Prevent broken changes from merging.
+// 4. Automate testing.
+// 5. Improve collaboration.
+
+
+// 21. CONTINUOUS DELIVERY / DEPLOYMENT - CD
+
+// CD has two common meanings:
+
+// Continuous Delivery:
+// Code is automatically prepared for release, but production release may require approval.
+
+// Continuous Deployment:
+// Successful changes can automatically deploy to production.
+
+// EXAMPLE:
+
+// GitHub Push
+//     |
+//     v
+// CI Testing
+//     |
+//     v
+// Production Build
+//     |
+//     v
+// Preview Deployment
+//     |
+//     v
+// Approval
+//     |
+//     v
+// Production Deployment.
+
+// CI checks code.
+
+// CD automates releasing code.
+
+
+// 22. GITHUB ACTIONS
+
+// GitHub Actions automates repository workflows.
+
+// It can:
+// Run tests.
+// Run builds.
+// Check code.
+// Deploy applications.
+// Execute scheduled tasks.
+
+// BASIC WORKFLOW
+
+// Create:
+
+// .github/workflows/ci.yml
+
+// Example workflow:
+
+// name: Next.js CI
+//
+// on:
+//   push:
+//     branches: [main]
+//
+//   pull_request:
+//
+// jobs:
+//   build:
+//
+//     runs-on: ubuntu-latest
+//
+//     steps:
+//
+//       - name: Checkout code
+//         uses: actions/checkout@v4
+//
+//       - name: Setup Node
+//         uses: actions/setup-node@v4
+//         with:
+//           node-version: 22
+//
+//       - name: Install dependencies
+//         run: npm ci
+//
+//       - name: Run lint
+//         run: npm run lint
+//
+//       - name: Run tests
+//         run: npm run test:run
+//
+//       - name: Build application
+//         run: npm run build
+
+// IMPORTANT:
+// The Node version should match the supported versions of your project and all dependencies.
+
+// Use GitHub repository secrets for private production credentials.
+
+// Never write passwords or API keys directly into workflow files.
+
+// For production deployment:
+// Add the deployment platform's official workflow and configure the required permissions and secrets.
+
+
+// 23. ENVIRONMENT MANAGEMENT
+
+// Different environments are used during the application lifecycle.
+
+// COMMON ENVIRONMENTS:
+
+// 1. Local.
+// 2. Testing.
+// 3. Development.
+// 4. Staging.
+// 5. Preview.
+// 6. Production.
+
+// Example:
+
+// LOCAL:
+
+// Developer machine.
+
+// TESTING:
+
+// Automated test environment.
+
+// STAGING:
+
+// Production-like environment used before release.
+
+// PREVIEW:
+
+// Separate deployment used for reviewing changes.
+
+// PRODUCTION:
+
+// Live application.
+
+// ENVIRONMENT VARIABLES
+
+// Development:
+
+// .env.local
+
+// Testing:
+
+// .env.test
+
+// Production:
+
+// Set through the hosting platform.
+
+// Example:
+
+// DATABASE_URL
+// SMTP_PASSWORD
+// JWT_SECRET
+// PAYMENT_SECRET_KEY
+
+// Use different credentials in different environments.
+
+// IMPORTANT:
+
+// Do not connect automated tests to the production database.
+
+// Do not commit secrets to Git.
+
+
+// 24. DATABASE MIGRATIONS
+
+// Database migrations manage changes to database structure and stored data.
+
+// Example:
+
+// Old database:
+// Users collection.
+
+// New requirement:
+// Add a verified field.
+
+// A migration updates existing records according to the new application structure.
+
+// Common uses:
+
+// Add fields.
+// Rename fields.
+// Remove obsolete fields.
+// Create indexes.
+// Change data formats.
+
+// IMPORTANT:
+
+// MongoDB does not require traditional SQL-style schema migrations for every model change.
+
+// However, production MongoDB applications may still require data migrations.
+
+// For SQL databases, use a migration tool appropriate to your ORM or database.
+
+// SAFE MIGRATION PROCESS
+
+// 1. Back up production data.
+
+// 2. Test migration locally.
+
+// 3. Test migration in staging.
+
+// 4. Verify old and new data compatibility.
+
+// 5. Run migration in production.
+
+// 6. Verify application behaviour.
+
+// IMPORTANT:
+
+// Avoid deploying application code that expects new database fields before the migration has completed.
+
+// Use backward-compatible changes where possible.
