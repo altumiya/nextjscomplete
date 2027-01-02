@@ -994,3 +994,825 @@
 // IMPORTANT:
 
 // Do not use npm run dev as your production server.
+
+// 9. PACKAGE.JSON PRODUCTION SCRIPTS
+
+// Example:
+
+// package.json
+
+// "scripts": {
+//
+//     "dev": "next dev",
+//
+//     "build": "next build",
+//
+//     "start": "next start",
+//
+//     "lint": "eslint .",
+//
+//     "test": "vitest",
+//
+//     "test:run": "vitest run",
+//
+//     "test:e2e": "playwright test"
+//
+// }
+
+// Common commands:
+
+// npm run dev
+// Development server.
+
+// npm run lint
+// Checks code quality.
+
+// npm run test:run
+// Runs unit tests.
+
+// npm run build
+// Creates production build.
+
+// npm run start
+// Starts production server.
+
+// npm run test:e2e
+// Runs browser tests.
+
+// IMPORTANT:
+
+// In Next.js 16, next lint has been removed.
+
+// Use ESLint directly through your package scripts or the configured linting tool.
+
+
+// 10. STATIC GENERATION - GENERATESTATICPARAMS
+
+// generateStaticParams() provides dynamic route values that Next.js can prerender.
+
+// Example:
+
+// app/blog/[slug]/page.js
+
+// export async function generateStaticParams() {
+//
+//     const posts = await getPosts();
+//
+//     return posts.map(post => ({
+//
+//         slug: post.slug
+//
+//     }));
+//
+// }
+
+// export default async function BlogPage({ params }) {
+//
+//     const { slug } = await params;
+//
+//     const post = await getPost(slug);
+//
+//     return <h1>{post.title}</h1>;
+//
+// }
+
+// Suppose posts contain:
+
+// [
+//     { slug: "react" },
+//     { slug: "nextjs" },
+//     { slug: "nodejs" }
+// ]
+
+// Next.js can prerender:
+
+// /blog/react
+// /blog/nextjs
+// /blog/nodejs
+
+// During the production build.
+
+// WHAT IS STATIC GENERATION?
+
+// Static generation means generating page output before a user requests the page.
+
+// The generated output can be reused.
+
+// Useful for:
+
+// Blog pages.
+// Documentation.
+// Product pages.
+// Marketing pages.
+// Public content.
+
+// Benefits:
+
+// Faster page delivery.
+// Reduced repeated server rendering.
+// Better scalability.
+
+// DYNAMIC PARAMETER BEHAVIOUR
+
+// By default, additional dynamic parameters may be rendered on demand.
+
+// Example:
+
+// export const dynamicParams = true;
+
+// Unknown dynamic parameters can be handled
+// through on-demand rendering, subject to the
+// route's rendering and caching configuration.
+
+// If:
+
+// export const dynamicParams = false;
+
+// Only paths returned by generateStaticParams() are allowed.
+
+// Other paths return 404.
+
+// STATIC GENERATION VS REVALIDATION
+
+// Static generation:
+// Produces output during build.
+
+// Revalidation:
+// Allows generated or cached information to be updated later.
+
+// Example:
+
+// export const revalidate = 3600;
+
+// This belongs to the traditional route segment revalidation configuration.
+
+// IMPORTANT:
+
+// In Cache Components projects,
+// use the current Cache Components approach,
+// including "use cache", cacheLife() and cacheTag(),
+// where appropriate.
+
+// With Cache Components enabled,
+// generateStaticParams() must return at least one parameter value for dynamic routes.
+
+// See the current generateStaticParams documentation for the exact behaviour of your configuration.
+
+
+// 11. BUILD-TIME VS RUNTIME
+
+// Understanding this difference is essential for debugging production problems.
+
+// A. BUILD-TIME
+
+// Build-time operations happen during:
+
+// npm run build
+
+// Examples:
+
+// 1. Compilation.
+// 2. Static page generation.
+// 3. generateStaticParams().
+// 4. Static metadata generation.
+// 5. Eligible data fetching.
+// 6. Code validation and optimization.
+
+// BUILD-TIME ERROR EXAMPLES:
+
+// Missing required environment variable.
+// Invalid component import.
+// Incorrect export.
+// Syntax error.
+// Failed prerendering.
+// Invalid static route configuration.
+// Data unavailable during prerendering.
+
+// B. RUNTIME
+
+// Runtime means when the deployed application is actively serving requests.
+
+// Examples:
+
+// User login.
+// Form submission.
+// Database query.
+// API request.
+// Dynamic page rendering.
+// Server Action.
+// Route Handler.
+
+// RUNTIME ERROR EXAMPLES:
+
+// Database connection failure.
+// Expired session.
+// Failed external API.
+// Invalid user request.
+// Missing runtime configuration.
+// Unexpected application exception.
+
+// IMPORTANT DIFFERENCE
+
+// BUILD-TIME:
+
+// npm run build
+
+// Checks whether the project can be compiled and its eligible static output can be generated.
+
+// RUNTIME:
+
+// npm run start
+
+// Checks whether the built application can actually operate.
+
+// A successful build does NOT guarantee that every runtime operation will work.
+
+// ALWAYS test both.
+
+
+// 12. DEBUGGING BUILD-TIME ERRORS
+
+// Common build-time problems:
+
+// 1. Module not found.
+// 2. Incorrect import path.
+// 3. Invalid server/client component usage.
+// 4. Missing environment variables.
+// 5. Static generation failure.
+// 6. Invalid metadata.
+// 7. Invalid configuration.
+// 8. Unsupported browser APIs in server code.
+// 9. Incorrect route exports.
+// 10. Dependency compatibility problems.
+
+// DEBUGGING STEPS
+
+// STEP 1:
+
+// npm run build
+
+// STEP 2:
+
+// Read the complete terminal error.
+
+// STEP 3:
+
+// Identify the failing file.
+
+// STEP 4:
+
+// Check imports and exports.
+
+// STEP 5:
+
+// Check Server and Client Component boundaries.
+
+// STEP 6:
+
+// Verify environment variables.
+
+// STEP 7:
+
+// Verify static data fetching.
+
+// STEP 8:
+
+// Run the build again.
+
+// IMPORTANT:
+
+// Avoid immediately deleting node_modules or changing random packages.
+
+// First identify the actual problem.
+
+
+// 13. DEBUGGING RUNTIME ERRORS
+
+// Runtime errors occur while the application is running.
+
+// Example:
+
+// Database connection fails.
+
+// API returns 500.
+
+// Login fails.
+
+// Server Action throws an exception.
+
+// Common debugging tools:
+
+// Browser DevTools.
+// Terminal logs.
+// Network tab.
+// Server logs.
+// Error monitoring.
+// Database logs.
+
+// BROWSER DEVTOOLS
+
+// Console:
+// JavaScript errors.
+
+// Network:
+// API requests and responses.
+
+// Application:
+// Cookies and browser storage.
+
+// Performance:
+// Loading and execution performance.
+
+// Sources:
+// Debugging JavaScript.
+
+// SERVER LOGGING
+
+// Example:
+
+// try {
+//
+//     const products = await getProducts();
+//
+//     console.info("Products loaded");
+//
+// } catch (error) {
+//
+//     console.error("Product fetching failed", error);
+//
+//     throw error;
+//
+// }
+
+// IMPORTANT:
+
+// Avoid exposing internal errors to normal users.
+
+// Log useful diagnostic information without logging secrets or personal data.
+
+// CUSTOM ERROR PAGES
+
+// app/error.js
+
+// "use client";
+
+// export default function Error({ error, reset }) {
+//
+//     return (
+//
+//         <div>
+//
+//             <h1>Something went wrong</h1>
+//
+//             <button onClick={() => reset()}>
+//                 Try Again
+//             </button>
+//
+//         </div>
+//
+//     );
+//
+// }
+
+// This handles runtime errors within the relevant route segment.
+
+// IMPORTANT:
+
+// Error boundaries do not fix the underlying problem.
+
+// They provide a controlled user experience while the error is handled.
+
+
+// 14. DEPLOYMENT TO VERCEL
+
+// Vercel provides managed hosting for Next.js applications.
+
+// Benefits:
+
+// 1. Next.js framework integration.
+// 2. Git-based deployments.
+// 3. Preview deployments.
+// 4. Production deployments.
+// 5. Environment variable management.
+// 6. CDN and caching infrastructure.
+// 7. Deployment logs.
+// 8. Analytics and monitoring integrations.
+
+// A. PREPARE YOUR PROJECT
+
+// npm run build
+
+// Fix all build errors before deployment.
+
+// Push the project to GitHub.
+
+// B. DEPLOY THROUGH VERCEL DASHBOARD
+
+// 1. Open Vercel.
+// 2. Sign in.
+// 3. Import your GitHub repository.
+// 4. Select your Next.js project.
+// 5. Configure environment variables.
+// 6. Deploy.
+
+// Vercel detects Next.js automatically in a normal Next.js project.
+
+// C. DEPLOY USING VERCEL CLI
+
+// Install:
+
+// npm install -g vercel
+
+// Login:
+
+// vercel login
+
+// Link or deploy the existing project:
+
+// vercel
+
+// Production deployment:
+
+// vercel --prod
+
+// Pull development environment variables:
+
+// vercel env pull
+
+// IMPORTANT:
+
+// Review the CLI prompts and the target environment before deploying.
+
+// D. VERCEL ENVIRONMENTS
+
+// Vercel provides three main environments:
+
+// 1. Development.
+// 2. Preview.
+// 3. Production.
+
+// DEVELOPMENT:
+
+// Local development.
+
+// PREVIEW:
+
+// Used for testing changes before production.
+
+// Each deployment can have its own preview URL.
+
+// PRODUCTION:
+
+// Live application used by real users.
+
+// E. ENVIRONMENT VARIABLES
+
+// Configure production variables in Vercel.
+
+// Example:
+
+// DATABASE_URL
+// JWT_SECRET
+// SMTP_PASSWORD
+// PAYMENT_SECRET_KEY
+
+// Use separate credentials for:
+// Development.
+// Preview.
+// Production.
+
+// Never expose private secrets through
+// NEXT_PUBLIC_ variables.
+
+// F. PREVIEW DEPLOYMENT
+
+// Example Git workflow:
+
+// main branch:
+// Production.
+
+// feature-login branch:
+// Preview.
+
+// feature-dashboard branch:
+// Preview.
+
+// Developer pushes a branch.
+
+// Vercel creates a preview deployment.
+
+// Team tests the preview.
+
+// After approval:
+// Merge changes into production branch.
+
+// Production deployment is created.
+
+// IMPORTANT:
+
+// Preview environments are useful for QA, stakeholder feedback and testing before release.
+
+
+// 15. SELF-HOSTING WITH NODE.JS
+
+// Next.js can be hosted on your own Node.js server.
+
+// Examples:
+
+// VPS.
+// Cloud server.
+// Dedicated server.
+// Supported managed Node.js hosting.
+
+// A. PACKAGE SCRIPTS
+
+// package.json
+
+// "scripts": {
+//
+//     "dev": "next dev",
+//
+//     "build": "next build",
+//
+//     "start": "next start"
+//
+// }
+
+// B. BUILD
+
+// npm install
+
+// npm run build
+
+// C. START PRODUCTION SERVER
+
+// npm run start
+
+// Default address:
+
+// http://localhost:3000
+
+// Or configure:
+
+// PORT=4000 npm run start
+
+// IMPORTANT:
+
+// A production Next.js application needs the required runtime files and dependencies.
+
+// Do not upload only the app/ folder.
+
+// D. NODE.JS HOSTING REQUIREMENTS
+
+// Node.js runtime.
+// Correct environment variables.
+// Required application files.
+// Database connectivity.
+// Network configuration.
+// Persistent or remote asset storage.
+// Monitoring.
+// Process management.
+
+// Common process managers:
+
+// PM2.
+// systemd.
+// Container orchestration.
+
+// E. REVERSE PROXY
+
+// A reverse proxy sits in front of the application.
+
+// Example:
+
+// User
+//   |
+//   v
+// Nginx
+//   |
+//   v
+// Next.js Server
+//   |
+//   v
+// Database
+
+// Nginx can handle:
+
+// HTTPS termination.
+// Request forwarding.
+// Static asset delivery.
+// Compression.
+// Routing.
+// Connection management.
+
+// IMPORTANT:
+
+// Configure proxy headers correctly.
+
+// Trust forwarded headers only from trusted reverse proxies.
+
+// F. MULTI-INSTANCE DEPLOYMENT
+
+// Example:
+
+// Load Balancer
+//      |
+//      |---------- Next.js Server 1
+//      |
+//      |---------- Next.js Server 2
+//      |
+//      |---------- Next.js Server 3
+
+// Multiple instances improve scalability.
+
+// But shared state must be considered.
+
+// Important concerns:
+
+// Shared cache.
+// Session storage.
+// Consistent environment variables.
+// Consistent encryption configuration.
+// Shared uploaded files.
+// Deployment consistency.
+
+// IMPORTANT:
+
+// Do not assume in-memory sessions or caches are automatically shared across instances.
+
+// Use appropriate shared storage and cache solutions.
+
+// Check Next.js self-hosting documentation for cache handlers and deployment coordination.
+
+
+// 16. SELF-HOSTING WITH DOCKER
+
+// Docker packages an application with its required dependencies.
+
+// A Docker image contains:
+// Application code.
+// Runtime dependencies.
+// Required files.
+// Startup configuration.
+
+// A container runs the image.
+
+// Benefits:
+
+// 1. Consistent environments.
+// 2. Easier deployment.
+// 3. Application isolation.
+// 4. Portability.
+// 5. Easier scaling.
+
+// A. ENABLE STANDALONE OUTPUT
+
+// next.config.ts
+
+// const nextConfig = {
+//
+//     output: "standalone"
+//
+// };
+
+// export default nextConfig;
+
+// Standalone output creates a smaller production server package.
+
+// Build:
+
+// npm run build
+
+// Generated directory:
+
+// .next/standalone/
+
+// IMPORTANT:
+
+// The standalone directory does not automatically include every public and static asset.
+
+// Those files must be copied into the deployment image.
+
+// B. DOCKERFILE EXAMPLE
+
+// Create:
+
+// Dockerfile
+
+// Example production Dockerfile:
+
+// FROM node:22-alpine AS base
+//
+// WORKDIR /app
+//
+// FROM base AS deps
+//
+// COPY package.json package-lock.json ./
+//
+// RUN npm ci
+//
+// FROM base AS builder
+//
+// COPY --from=deps /app/node_modules ./node_modules
+//
+// COPY . .
+//
+// ENV NEXT_TELEMETRY_DISABLED=1
+//
+// RUN npm run build
+//
+// FROM base AS runner
+//
+// ENV NODE_ENV=production
+//
+// ENV NEXT_TELEMETRY_DISABLED=1
+//
+// RUN addgroup --system --gid 1001 nodejs
+//
+// RUN adduser --system --uid 1001 nextjs
+//
+// COPY --from=builder /app/public ./public
+//
+// COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+//
+// COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+//
+// USER nextjs
+//
+// EXPOSE 3000
+//
+// ENV PORT=3000
+//
+// ENV HOSTNAME="0.0.0.0"
+//
+// CMD ["node", "server.js"]
+
+// IMPORTANT:
+
+// This assumes:
+// - package-lock.json exists.
+// - A public directory exists.
+// - Next.js standalone output is enabled.
+// - Node image version is compatible with your dependencies.
+
+// Review the Dockerfile when your project requires additional runtime files or native packages.
+
+// C. BUILD DOCKER IMAGE
+
+// docker build -t my-next-app .
+
+// This creates a Docker image.
+
+// D. RUN CONTAINER
+
+// docker run -p 3000:3000 my-next-app
+
+// Application becomes available at:
+
+// http://localhost:3000
+
+// E. DOCKER COMMANDS
+
+// docker images
+// Lists images.
+
+// docker ps
+// Lists running containers.
+
+// docker ps -a
+// Lists all containers.
+
+// docker logs CONTAINER_ID
+// Displays logs.
+
+// docker stop CONTAINER_ID
+// Stops a container.
+
+// docker start CONTAINER_ID
+// Starts a container.
+
+// docker rm CONTAINER_ID
+// Removes a container.
+
+// docker rmi IMAGE_ID
+// Removes an image.
+
+// F. DOCKER COMPOSE
+
+// Docker Compose manages multiple containers.
+
+// Example:
+
+// Next.js application.
+// MongoDB database.
+// Redis cache.
+
+// All can be configured through compose.yaml.
+
+// Useful for local development and self-hosted environments.
+
+// IMPORTANT:
+
+// Do not automatically expose databases to the public internet.
+
+// Keep credentials in environment configuration.
